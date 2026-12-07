@@ -1,0 +1,3509 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Sales Master | AI Deal Closing & Roleplay Simulator</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            kavana: {
+              bg: '#09090F',
+              surface: '#12131C',
+              card: '#181A27',
+              border: '#26293D',
+              accent: '#8B5CF6',
+              accentHover: '#7C3AED',
+              pink: '#EC4899',
+              emerald: '#10B981',
+              amber: '#F59E0B',
+              rose: '#F43F5E',
+            }
+          },
+          animation: {
+            'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'float': 'float 4s ease-in-out infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0)' },
+              '50%': { transform: 'translateY(-4px)' },
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #09090F;
+      color: #F8FAFC;
+      overflow-x: hidden;
+    }
+
+    /* Custom Sleek Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #09090F;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #26293D;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3F4466;
+    }
+
+    /* Glassmorphism & Glow Utilities */
+    .glass-panel {
+      background: rgba(24, 26, 39, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .scene-gradient {
+      background: radial-gradient(circle at top right, rgba(139, 92, 246, 0.16), transparent 50%),
+                  radial-gradient(circle at bottom left, rgba(236, 72, 153, 0.12), transparent 50%);
+    }
+
+    .typing-dot {
+      animation: typingBounce 1.4s infinite ease-in-out both;
+    }
+    .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+    .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+    
+    @keyframes typingBounce {
+      0%, 80%, 100% { transform: scale(0); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Voice Waveform Animation */
+    .voice-bar {
+      animation: soundWave 0.9s ease-in-out infinite;
+    }
+    .voice-bar:nth-child(1) { animation-delay: 0.1s; }
+    .voice-bar:nth-child(2) { animation-delay: 0.3s; }
+    .voice-bar:nth-child(3) { animation-delay: 0.2s; }
+    .voice-bar:nth-child(4) { animation-delay: 0.4s; }
+    .voice-bar:nth-child(5) { animation-delay: 0.15s; }
+
+    @keyframes soundWave {
+      0%, 100% { height: 6px; }
+      50% { height: 22px; }
+    }
+
+    /* Interactive Admin Selection Chip / Card Active State */
+    .select-chip {
+      transition: all 0.18s ease;
+    }
+    .select-chip.selected {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.28), rgba(236, 72, 153, 0.22));
+      border-color: #A855F7;
+      color: #FFFFFF;
+      box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.4), 0 8px 20px -6px rgba(139, 92, 246, 0.35);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-kavana-accent selection:text-white">
+
+  <!-- Toast / Notification Banner (Replaces alert()) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 glass-panel border-b border-kavana-border px-4 sm:px-6 py-3">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="switchView('lobby')">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-kavana-accent to-kavana-pink flex items-center justify-center shadow-lg shadow-purple-500/25 shrink-0">
+          <i data-lucide="sparkles" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-display font-bold text-lg tracking-tight text-white">AI Sales Master</span>
+            <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-kavana-accent/20 text-purple-300 border border-purple-500/30 hidden xs:inline-block">Dual Portal</span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden sm:block">User Practice Arena (20+ Scenarios) & Exclusive Admin Scenario Backend</p>
+        </div>
+      </div>
+
+      <!-- Distinct Portal Switcher -->
+      <div class="flex items-center gap-2 sm:gap-3 bg-kavana-bg/80 p-1 rounded-2xl border border-kavana-border">
+        <button id="nav-lobby-btn" onclick="switchView('lobby')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-kavana-card text-white border border-purple-500/50 transition flex items-center gap-1.5 shadow-sm">
+          <i data-lucide="users" class="w-4 h-4 text-purple-400"></i>
+          <span>User Arena <span id="nav-scenario-count" class="text-[11px] text-purple-300">(20)</span></span>
+        </button>
+
+        <button id="nav-admin-btn" onclick="switchView('admin')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white border border-transparent transition flex items-center gap-1.5">
+          <i id="admin-nav-lock-icon" data-lucide="lock" class="w-4 h-4 text-amber-400"></i>
+          <span>Admin Backend</span>
+          <span id="admin-badge" class="hidden md:inline-block text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">Exclusive</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN APP CONTAINER -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 flex flex-col">
+
+    <!-- ===================================================================== -->
+    <!-- PORTAL 1: USER ARENA (20+ PRE-SET SECTOR SCENARIOS)                   -->
+    <!-- ===================================================================== -->
+    <section id="view-lobby" class="space-y-6 animate-fadeIn">
+      <!-- Hero Banner -->
+      <div class="relative overflow-hidden rounded-3xl glass-panel p-6 sm:p-8 scene-gradient border border-kavana-border">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="max-w-2xl space-y-3">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/15 border border-purple-500/30 text-purple-300 text-xs font-medium">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+              User Practice Arena • <span id="hero-total-count">20</span> Live Industry Scenarios Ready
+            </div>
+            <h1 class="font-display text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
+              Master every industry pitch. <span class="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400">Close any buyer.</span>
+            </h1>
+            <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+              Choose from <strong class="text-white">20 pre-set sector scenarios</strong>—from Luxury Real Estate and Home Elevators to Enterprise SaaS, MedTech, FinTech, and Clean Energy—plus custom scenarios staged in the Admin Backend.
+            </p>
+          </div>
+
+          <!-- Search & Difficulty Quick Controls -->
+          <div class="w-full lg:w-80 space-y-3 shrink-0">
+            <div class="relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="lobby-search-input" oninput="applyLobbyFilters()" placeholder="Search sector, buyer, product..." class="w-full bg-kavana-bg/90 border border-kavana-border rounded-2xl pl-10 pr-4 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-500" />
+            </div>
+            <div class="grid grid-cols-4 gap-1.5">
+              <button onclick="setDifficultyFilter('all')" class="diff-pill active px-2 py-1.5 rounded-xl text-[11px] font-semibold bg-white text-slate-950 transition" data-diff="all">All</button>
+              <button onclick="setDifficultyFilter('Rookie')" class="diff-pill px-2 py-1.5 rounded-xl text-[11px] font-semibold bg-kavana-card text-slate-300 border border-kavana-border hover:border-emerald-500/40 transition" data-diff="Rookie">Rookie</button>
+              <button onclick="setDifficultyFilter('Challenger')" class="diff-pill px-2 py-1.5 rounded-xl text-[11px] font-semibold bg-kavana-card text-slate-300 border border-kavana-border hover:border-amber-500/40 transition" data-diff="Challenger">Challenger</button>
+              <button onclick="setDifficultyFilter('Enterprise Shark')" class="diff-pill px-2 py-1.5 rounded-xl text-[11px] font-semibold bg-kavana-card text-slate-300 border border-kavana-border hover:border-rose-500/40 transition" data-diff="Enterprise Shark">Shark</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sector Filter Pills (Horizontal Scrollable) -->
+        <div class="mt-6 pt-4 border-t border-kavana-border/60 flex items-center gap-2 overflow-x-auto pb-1" id="sector-filter-bar">
+          <!-- Populated dynamically from active scenarios -->
+        </div>
+      </div>
+
+      <!-- Results Count Bar -->
+      <div class="flex items-center justify-between text-xs text-slate-400 px-1">
+        <span>Showing <strong id="visible-scenario-count" class="text-white">20</strong> scenarios</span>
+        <button onclick="resetLobbyFilters()" id="reset-filters-btn" class="hidden text-purple-400 hover:text-purple-300 underline">Clear search & filters</button>
+      </div>
+
+      <!-- Scenario Cards Grid -->
+      <div id="scenario-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PORTAL 2: EXCLUSIVE ADMIN BACKEND (SCENARIO & CHARACTER ARCHITECT)    -->
+    <!-- ===================================================================== -->
+    <section id="view-admin" class="hidden space-y-6 animate-fadeIn pb-12">
+      
+      <!-- ADMIN LOCK GATE (Exclusive Access Verification) -->
+      <div id="admin-lock-screen" class="max-w-md mx-auto my-8 glass-panel rounded-3xl p-7 border border-amber-500/30 text-center space-y-5 shadow-2xl scene-gradient">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-400 shadow-lg shadow-amber-500/10">
+          <i data-lucide="shield-check" class="w-8 h-8"></i>
+        </div>
+        <div class="space-y-1.5">
+          <span class="text-[11px] font-bold uppercase tracking-widest text-amber-400">Restricted Backend • AI Sales Master</span>
+          <h2 class="font-display text-2xl font-extrabold text-white">Admin Scenario Architect</h2>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Exclusive backend rights to stage Buyer & Seller personas, configure multi-select objections, set hidden closing triggers, and publish custom scenarios to the User Arena.
+          </p>
+        </div>
+
+        <form onsubmit="unlockAdminStudio(event)" class="space-y-3 text-left">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Enter Admin Access PIN</label>
+            <input type="password" id="admin-pin-input" maxlength="8" placeholder="••••" class="w-full text-center tracking-[0.4em] font-mono text-lg bg-kavana-bg border border-kavana-border rounded-xl px-4 py-3 text-white focus:outline-none focus:border-amber-400" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-bold text-sm shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-2">
+            <i data-lucide="unlock" class="w-4 h-4"></i>
+            <span>Unlock Admin Backend</span>
+          </button>
+        </form>
+
+        <div class="pt-2 border-t border-kavana-border/70 flex items-center justify-between text-xs text-slate-400">
+          <span>Admin PIN: <strong class="text-amber-300 font-mono">1234</strong></span>
+          <button type="button" onclick="quickDemoAdminUnlock()" class="text-purple-400 hover:text-purple-300 font-semibold underline">
+            Quick Demo Unlock
+          </button>
+        </div>
+      </div>
+
+      <!-- UNLOCKED ADMIN WORKSPACE -->
+      <div id="admin-workspace" class="hidden space-y-6">
+        
+        <!-- Admin Top Banner -->
+        <div class="glass-panel rounded-3xl p-5 sm:p-6 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4 scene-gradient">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-slate-950 shadow-lg shrink-0">
+              <i data-lucide="crown" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="font-display text-xl sm:text-2xl font-extrabold text-white">Admin Backend — Scenario & Stage Builder</h2>
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Admin Rights Active</span>
+              </div>
+              <p class="text-xs text-slate-300 mt-0.5">Stage both Buyer and Seller characters from comprehensive click-to-select options and publish directly to the User Arena.</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 self-end sm:self-center">
+            <button type="button" onclick="toggleGitHubSyncPanel()" id="btn-toggle-gh-sync" class="px-3.5 py-2 rounded-xl bg-slate-900/90 border border-purple-500/40 text-xs font-semibold text-purple-200 hover:bg-purple-500/20 transition flex items-center gap-1.5 shadow-md">
+              <i data-lucide="github" class="w-3.5 h-3.5 text-purple-400"></i>
+              <span>GitHub Repo Sync</span>
+            </button>
+            <button type="button" onclick="resetAdminBuilder()" class="px-3.5 py-2 rounded-xl bg-kavana-card border border-kavana-border text-xs font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              <span>New Blank Scenario</span>
+            </button>
+            <button type="button" onclick="lockAdminStudio()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 border border-rose-500/30 text-xs font-semibold text-rose-300 hover:bg-rose-500/25 transition flex items-center gap-1.5">
+              <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+              <span>Lock Admin</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- GITHUB REPO SYNC PANEL (ADMIN BACKEND INTEGRATION)                -->
+        <!-- ================================================================= -->
+        <div id="github-sync-panel" class="glass-panel rounded-3xl p-5 sm:p-6 border border-purple-500/40 space-y-5 scene-gradient shadow-2xl">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-kavana-border/80">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-2xl bg-slate-900 border border-purple-500/40 flex items-center justify-center text-white shadow-inner shrink-0">
+                <i data-lucide="github" class="w-5 h-5 text-purple-400"></i>
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 class="font-display font-extrabold text-base sm:text-lg text-white">GitHub Repo Sync & APK Pipeline</h3>
+                  <span id="gh-conn-badge" class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">Not Verified</span>
+                </div>
+                <p class="text-xs text-slate-400">Sync Admin scenarios JSON or push <code class="text-purple-300">www/index.html</code> directly to your GitHub repository.</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 self-end sm:self-center">
+              <button type="button" onclick="downloadScenariosJSON()" class="px-3 py-1.5 rounded-xl bg-kavana-bg border border-kavana-border hover:border-emerald-500/40 text-xs font-medium text-emerald-300 transition flex items-center gap-1.5">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span>Export JSON</span>
+              </button>
+              <button type="button" onclick="toggleGitHubSyncPanel()" class="p-1.5 rounded-xl bg-kavana-bg border border-kavana-border text-slate-400 hover:text-white transition" title="Collapse Panel">
+                <i data-lucide="chevron-up" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Repository Credentials & Target Path Form -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-300 mb-1">GitHub Owner / Username *</label>
+              <input type="text" id="gh-owner" oninput="saveGitHubConfig()" placeholder="e.g., octocat" class="w-full bg-kavana-bg border border-kavana-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-500" />
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-300 mb-1">Repository Name *</label>
+              <input type="text" id="gh-repo" oninput="saveGitHubConfig()" placeholder="e.g., ai-sales-master" class="w-full bg-kavana-bg border border-kavana-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-500" />
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-300 mb-1">Branch</label>
+              <input type="text" id="gh-branch" oninput="saveGitHubConfig()" value="main" placeholder="main" class="w-full bg-kavana-bg border border-kavana-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-500" />
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-300 mb-1">Scenarios File Path</label>
+              <input type="text" id="gh-filepath" oninput="saveGitHubConfig()" value="data/scenarios.json" placeholder="data/scenarios.json" class="w-full bg-kavana-bg border border-kavana-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-500" />
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-[11px] font-semibold text-slate-300">GitHub PAT Token *</label>
+                <button type="button" onclick="clearGitHubToken()" class="text-[10px] text-rose-400 hover:text-rose-300 underline">Clear Token</button>
+              </div>
+              <input type="password" id="gh-token" oninput="saveGitHubTokenSession()" placeholder="github_pat_..." class="w-full bg-kavana-bg border border-kavana-border rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-purple-500" />
+            </div>
+          </div>
+
+          <!-- Security Notice & Custom Commit Message -->
+          <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 bg-kavana-bg/75 p-3 rounded-2xl border border-kavana-border/80">
+            <div class="flex items-center gap-2 text-[11px] text-slate-400">
+              <i data-lucide="shield-lock" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+              <span>PAT is kept strictly in <strong class="text-slate-200">sessionStorage</strong> (wiped when tab closes). Requires <code class="text-purple-300">Contents: Read &amp; Write</code> permission.</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-[11px] text-slate-400">Commit msg:</span>
+              <input type="text" id="gh-commit-msg" value="chore(scenarios): sync AI Sales Master scenarios" class="w-full sm:w-64 bg-kavana-card border border-kavana-border rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-purple-500" />
+            </div>
+          </div>
+
+          <!-- Action Buttons Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <button type="button" onclick="ghTestConnection()" class="gh-action-btn px-4 py-2.5 rounded-xl bg-kavana-card hover:bg-white/10 border border-kavana-border hover:border-blue-400/50 text-xs font-semibold text-blue-200 transition flex items-center justify-center gap-2">
+              <i data-lucide="plug-zap" class="w-4 h-4 text-blue-400"></i>
+              <span>1. Test &amp; Verify Repo</span>
+            </button>
+
+            <button type="button" onclick="ghPushScenarios()" class="gh-action-btn px-4 py-2.5 rounded-xl bg-gradient-to-r from-kavana-accent to-purple-600 hover:opacity-95 text-xs font-bold text-white shadow-lg shadow-purple-500/20 transition flex items-center justify-center gap-2">
+              <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+              <span>2. Push Scenarios JSON</span>
+            </button>
+
+            <button type="button" onclick="ghPullScenarios()" class="gh-action-btn px-4 py-2.5 rounded-xl bg-kavana-card hover:bg-white/10 border border-emerald-500/40 text-xs font-semibold text-emerald-200 transition flex items-center justify-center gap-2">
+              <i data-lucide="cloud-download" class="w-4 h-4 text-emerald-400"></i>
+              <span>3. Pull Scenarios JSON</span>
+            </button>
+
+            <button type="button" onclick="ghPushFullAppHtml()" class="gh-action-btn px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500/20 to-pink-500/20 hover:from-amber-500/30 hover:to-pink-500/30 border border-amber-500/40 text-xs font-semibold text-amber-200 transition flex items-center justify-center gap-2">
+              <i data-lucide="file-code-2" class="w-4 h-4 text-amber-400"></i>
+              <span>4. Deploy www/index.html</span>
+            </button>
+          </div>
+
+          <!-- Optional 1-Click Repo Creation Prompt (Shown if 404 Repo Not Found) -->
+          <div id="gh-create-repo-banner" class="hidden p-3.5 rounded-2xl bg-amber-500/15 border border-amber-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="text-xs text-amber-100">
+              <strong>Repository not found (404):</strong> Would you like AI Sales Master to initialize a new private GitHub repository for you now?
+            </div>
+            <button type="button" onclick="ghCreatePrivateRepo()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shrink-0 transition flex items-center gap-1.5">
+              <i data-lucide="folder-plus" class="w-4 h-4"></i>
+              <span>Create Private Repo Now</span>
+            </button>
+          </div>
+
+          <!-- Live GitHub Sync Activity Console -->
+          <div class="rounded-2xl bg-[#07080C] border border-kavana-border p-3.5 space-y-2">
+            <div class="flex items-center justify-between text-[11px] text-slate-400">
+              <span class="font-semibold uppercase tracking-wider flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-purple-400"></span> GitHub API Sync Log
+              </span>
+              <button type="button" onclick="clearGitHubLog()" class="text-slate-500 hover:text-slate-300">Clear Log</button>
+            </div>
+            <div id="gh-sync-log" class="font-mono text-[11px] text-slate-300 space-y-1 max-h-32 overflow-y-auto">
+              <div class="text-slate-500">[Ready] Enter GitHub Owner, Repo Name &amp; Fine-Grained PAT above to sync.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Main Two-Column Admin Architect Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          
+          <!-- LEFT COLUMN (7 Cols): COMPREHENSIVE CLICK-TO-SELECT SCENARIO CONFIGURATOR -->
+          <div class="lg:col-span-7 space-y-5">
+            
+            <!-- STEP 1: SCENARIO NAMING, SECTOR, STAGE & DIFFICULTY -->
+            <div class="glass-panel rounded-3xl p-5 sm:p-6 border border-kavana-border space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-display font-bold text-base text-white flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-lg bg-purple-500/20 text-purple-300 text-xs font-bold flex items-center justify-center border border-purple-500/30">1</span>
+                  Scenario Identity, Sector & Deal Stage
+                </h3>
+                <span id="admin-editing-badge" class="hidden text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300">Editing Existing</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1.5">Scenario Title / Name *</label>
+                  <input type="text" id="adm-scenario-name" oninput="syncAdminPreview()" placeholder="e.g., Sky Villa Price Negotiation" class="w-full bg-kavana-bg border border-kavana-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-purple-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1.5">Deal Value & Product Offer *</label>
+                  <input type="text" id="adm-deal-product" oninput="syncAdminPreview()" placeholder="e.g., 4BHK Sky Villa (₹2.4 Cr)" class="w-full bg-kavana-bg border border-kavana-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-purple-500" />
+                </div>
+              </div>
+
+              <!-- Click-to-Select: Industry Sector (12 Sectors) -->
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-2">Click to Select Sector / Industry (12 Options)</label>
+                <div id="adm-industry-chips" class="flex flex-wrap gap-2"></div>
+              </div>
+
+              <!-- Click-to-Select: Deal Stage & Setting (6 Stages) -->
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-2">Click to Stage Meeting Environment & Deal Phase</label>
+                <div id="adm-stage-chips" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+              </div>
+
+              <!-- Click-to-Select: Difficulty Tier -->
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-2">Click to Select Difficulty Tier</label>
+                <div id="adm-difficulty-chips" class="grid grid-cols-3 gap-2.5"></div>
+              </div>
+            </div>
+
+            <!-- STEP 2: STAGE THE BUYER (8 ARCHETYPES, MOODS, MULTI-OBJECTIONS & HIDDEN TRIGGERS) -->
+            <div class="glass-panel rounded-3xl p-5 sm:p-6 border border-kavana-border space-y-4">
+              <h3 class="font-display font-bold text-base text-white flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-pink-500/20 text-pink-300 text-xs font-bold flex items-center justify-center border border-pink-500/30">2</span>
+                Stage AI Buyer Character & Psychology
+              </h3>
+
+              <!-- Click-to-Select Buyer Character Cards (8 Archetypes) -->
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-2">Click to Pick Buyer Archetype (8 Personas)</label>
+                <div id="adm-buyer-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+              </div>
+
+              <!-- Custom Buyer Name & Role Override -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-400 mb-1">Buyer Display Name</label>
+                  <input type="text" id="adm-buyer-name" oninput="syncAdminPreview()" class="w-full bg-kavana-bg border border-kavana-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-500" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-400 mb-1">Buyer Title / Designation</label>
+                  <input type="text" id="adm-buyer-role" oninput="syncAdminPreview()" class="w-full bg-kavana-bg border border-kavana-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-500" />
+                </div>
+              </div>
+
+              <!-- Click-to-Select Buyer Communication Mood -->
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-2">Click to Select Buyer Mood & Communication Style</label>
+                <div id="adm-mood-chips" class="flex flex-wrap gap-2"></div>
+              </div>
+
+              <!-- Multi-Select Surface Objections -->
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <label class="text-xs font-semibold text-slate-300">Click to Toggle Surface Objections (Multi-Select)</label>
+                  <span id="adm-obj-count" class="text-[11px] font-bold text-amber-400">1 Selected</span>
+                </div>
+                <div id="adm-objection-chips" class="flex flex-wrap gap-2"></div>
+                <input type="text" id="adm-custom-objection" oninput="syncAdminPreview()" placeholder="Optional: Add custom objection override..." class="mt-2 w-full bg-kavana-bg border border-kavana-border rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-purple-500" />
+              </div>
+
+              <!-- Multi-Select Secret Hidden Triggers -->
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <label class="text-xs font-semibold text-slate-300">Click to Toggle Secret Hidden Triggers (Unlocks the Close)</label>
+                  <span id="adm-pain-count" class="text-[11px] font-bold text-purple-400">1 Selected</span>
+                </div>
+                <div id="adm-pain-chips" class="flex flex-wrap gap-2"></div>
+                <input type="text" id="adm-custom-pain" oninput="syncAdminPreview()" placeholder="Optional: Add custom hidden pain point..." class="mt-2 w-full bg-kavana-bg border border-kavana-border rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-purple-500" />
+              </div>
+            </div>
+
+            <!-- STEP 3: STAGE THE SELLER & MANDATORY WIN CRITERIA -->
+            <div class="glass-panel rounded-3xl p-5 sm:p-6 border border-kavana-border space-y-4">
+              <h3 class="font-display font-bold text-base text-white flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-300 text-xs font-bold flex items-center justify-center border border-emerald-500/30">3</span>
+                Stage Seller Role & Mandatory Win Criteria
+              </h3>
+
+              <!-- Click-to-Select Seller Persona (6 Roles) -->
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-2">Click to Pick Seller Persona (User's Assigned Role)</label>
+                <div id="adm-seller-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+              </div>
+
+              <!-- Click-to-Select Multi-Select Mandatory Seller Requirements -->
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <label class="text-xs font-semibold text-slate-300">Click to Toggle Mandatory Seller Win Criteria (Audited in Report)</label>
+                  <span id="adm-req-count" class="text-[11px] font-bold text-emerald-400">3 Selected</span>
+                </div>
+                <div id="adm-requirement-chips" class="flex flex-wrap gap-2"></div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- RIGHT COLUMN (5 Cols): LIVE SCENARIO BLUEPRINT & PUBLISHED SCENARIOS -->
+          <div class="lg:col-span-5 space-y-5 lg:sticky lg:top-20">
+            
+            <!-- Live Blueprint Summary Card -->
+            <div class="glass-panel rounded-3xl p-5 sm:p-6 border border-purple-500/40 space-y-4 scene-gradient shadow-xl">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-purple-300 flex items-center gap-1.5">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Live Staged Blueprint
+                </span>
+                <div class="flex items-center gap-1.5">
+                  <span id="prev-stage-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-slate-200">Live Site Visit</span>
+                  <span id="prev-diff-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">Challenger</span>
+                </div>
+              </div>
+
+              <div>
+                <h4 id="prev-title" class="font-display font-extrabold text-xl text-white">Untitled Sales Scenario</h4>
+                <p id="prev-offer" class="text-xs text-emerald-400 font-semibold mt-0.5">High-Ticket Offer</p>
+              </div>
+
+              <!-- Buyer vs Seller Matchup Box -->
+              <div class="grid grid-cols-2 gap-2.5">
+                <div class="p-3 rounded-2xl bg-kavana-bg/85 border border-kavana-border space-y-1">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-pink-400 block">Staged AI Buyer</span>
+                  <div class="flex items-center gap-2">
+                    <span id="prev-buyer-avatar" class="text-xl">🧠</span>
+                    <div class="min-w-0">
+                      <div id="prev-buyer-name" class="text-xs font-bold text-white truncate">Vikramaditya Mehta</div>
+                      <div id="prev-buyer-arch" class="text-[10px] text-slate-400 truncate">Analytical Engineer</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="p-3 rounded-2xl bg-kavana-bg/85 border border-kavana-border space-y-1">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 block">Staged Seller</span>
+                  <div class="flex items-center gap-2">
+                    <span id="prev-seller-avatar" class="text-xl">💼</span>
+                    <div class="min-w-0">
+                      <div id="prev-seller-role" class="text-xs font-bold text-white truncate">Consultative Closer</div>
+                      <div id="prev-industry" class="text-[10px] text-slate-400 truncate">Real Estate</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-kavana-bg/80 border border-kavana-border space-y-2 text-xs">
+                <div>
+                  <span class="text-[10px] uppercase font-bold text-amber-400 block">Staged Surface Objections:</span>
+                  <p id="prev-objection" class="text-slate-200 mt-0.5">Price per sq. ft. feels 15% higher than nearby competitors.</p>
+                </div>
+                <div class="pt-1.5 border-t border-kavana-border/60">
+                  <span class="text-[10px] uppercase font-bold text-purple-300 block">Staged Hidden Triggers:</span>
+                  <p id="prev-pain" class="text-slate-300 mt-0.5">Needs zero-step access & private lift for elderly parents.</p>
+                </div>
+              </div>
+
+              <div>
+                <span class="text-[10px] uppercase font-bold text-slate-400 block mb-1.5">Mandatory Seller Win Criteria:</span>
+                <div id="prev-req-list" class="flex flex-wrap gap-1.5"></div>
+              </div>
+
+              <div class="pt-2 flex flex-col sm:flex-row gap-2.5">
+                <button type="button" onclick="saveAdminScenario(false)" class="flex-1 py-3 px-4 rounded-xl bg-kavana-card hover:bg-white/10 border border-purple-500/40 text-white font-semibold text-xs transition flex items-center justify-center gap-1.5">
+                  <i data-lucide="save" class="w-4 h-4 text-purple-400"></i>
+                  <span id="save-btn-label">Publish to User Arena</span>
+                </button>
+                <button type="button" onclick="saveAdminScenario(true)" class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-kavana-accent to-kavana-pink text-white font-bold text-xs shadow-lg shadow-purple-500/25 hover:opacity-95 transition flex items-center justify-center gap-1.5">
+                  <i data-lucide="play" class="w-4 h-4"></i>
+                  <span>Save & Test Live</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Managed Scenarios Library (Admin Exclusive Edit / Clone / Delete) -->
+            <div class="glass-panel rounded-3xl p-5 border border-kavana-border space-y-3">
+              <div class="flex items-center justify-between">
+                <h4 class="font-display font-bold text-sm text-white flex items-center gap-2">
+                  <i data-lucide="folder-kanban" class="w-4 h-4 text-amber-400"></i>
+                  <span>All Arena Scenarios (<span id="admin-scenario-count">20</span>)</span>
+                </h4>
+                <button type="button" onclick="restoreDefaultScenarios()" class="text-[11px] text-slate-400 hover:text-amber-300 underline">Restore 20 Presets</button>
+              </div>
+              <div id="admin-managed-list" class="space-y-2 max-h-72 overflow-y-auto pr-1">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 3: IMMERSIVE ROLEPLAY STAGE ("THE SCENE")                        -->
+    <!-- ===================================================================== -->
+    <section id="view-roleplay" class="hidden flex-1 flex flex-col gap-4">
+      
+      <!-- Top Scene & Buyer Telemetry Bar -->
+      <div class="glass-panel rounded-3xl p-4 sm:p-5 border border-kavana-border">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          
+          <!-- Persona Identity -->
+          <div class="flex items-center gap-3.5">
+            <div id="rp-avatar" class="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl font-bold shadow-lg shrink-0 border border-white/15">
+              🏢
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 id="rp-name" class="font-display font-bold text-lg text-white">Vikramaditya Mehta</h2>
+                <span id="rp-difficulty" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">Medium</span>
+                <span id="rp-deal-value" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">₹2.4 Cr</span>
+              </div>
+              <p id="rp-role" class="text-xs text-slate-400 mt-0.5">Tech Founder • Luxury Real Estate Buyer</p>
+              <p id="rp-seller-badge" class="text-[11px] text-purple-300 mt-0.5 font-medium">Your Role: Consultative Closer</p>
+            </div>
+          </div>
+
+          <!-- Live Internal Buyer Sentiment Meters -->
+          <div class="grid grid-cols-3 gap-2.5 sm:gap-4 bg-kavana-bg/70 p-3 rounded-2xl border border-kavana-border lg:min-w-[360px]">
+            <!-- Trust Level -->
+            <div>
+              <div class="flex items-center justify-between text-[11px] mb-1">
+                <span class="text-slate-400 flex items-center gap-1"><i data-lucide="shield-check" class="w-3 h-3 text-blue-400"></i> Trust</span>
+                <span id="meter-trust-val" class="font-bold text-blue-400">45%</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                <div id="meter-trust-bar" class="h-full bg-blue-500 transition-all duration-500" style="width: 45%"></div>
+              </div>
+            </div>
+
+            <!-- Buying Intent -->
+            <div>
+              <div class="flex items-center justify-between text-[11px] mb-1">
+                <span class="text-slate-400 flex items-center gap-1"><i data-lucide="flame" class="w-3 h-3 text-emerald-400"></i> Intent</span>
+                <span id="meter-intent-val" class="font-bold text-emerald-400">35%</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                <div id="meter-intent-bar" class="h-full bg-emerald-500 transition-all duration-500" style="width: 35%"></div>
+              </div>
+            </div>
+
+            <!-- Price/Objection Resistance -->
+            <div>
+              <div class="flex items-center justify-between text-[11px] mb-1">
+                <span class="text-slate-400 flex items-center gap-1"><i data-lucide="alert-triangle" class="w-3 h-3 text-rose-400"></i> Guard</span>
+                <span id="meter-guard-val" class="font-bold text-rose-400">70%</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                <div id="meter-guard-bar" class="h-full bg-rose-500 transition-all duration-500" style="width: 70%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Scene Controls: Voice Toggle, Rewind Turn, End & Evaluate -->
+          <div class="flex items-center gap-2 self-end lg:self-center">
+            <button id="tts-toggle-btn" onclick="toggleTTS()" title="Toggle AI Voice Output" class="p-2.5 rounded-xl bg-kavana-card border border-kavana-border text-purple-300 hover:bg-purple-500/20 transition flex items-center gap-1.5 text-xs font-medium">
+              <i id="tts-icon" data-lucide="volume-2" class="w-4 h-4"></i>
+              <span class="hidden sm:inline" id="tts-label">Voice On</span>
+            </button>
+
+            <button id="rewind-btn" onclick="rewindLastTurn()" title="Scene Rewind: Undo last exchange to try a different pitch" class="p-2.5 rounded-xl bg-kavana-card border border-kavana-border text-amber-300 hover:bg-amber-500/20 transition flex items-center gap-1.5 text-xs font-medium disabled:opacity-40 disabled:pointer-events-none">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+              <span class="hidden sm:inline">Rewind</span>
+            </button>
+
+            <button onclick="endCallAndEvaluate()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-semibold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 transition flex items-center gap-1.5">
+              <i data-lucide="award" class="w-4 h-4"></i>
+              <span>End & Evaluate</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Collapsible Scene Briefing & Secret Intel Drawer -->
+        <div class="mt-3 pt-3 border-t border-kavana-border/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+          <div class="flex items-start sm:items-center gap-2 text-slate-300">
+            <span class="px-2 py-0.5 rounded-md bg-purple-500/20 text-purple-300 font-semibold shrink-0" id="rp-scenario-title-tag">SCENARIO</span>
+            <p id="rp-scene-context" class="line-clamp-2 sm:line-clamp-1">Meeting context...</p>
+          </div>
+          <button onclick="toggleIntelHint()" class="text-purple-400 hover:text-purple-300 font-medium shrink-0 flex items-center gap-1 self-start sm:self-center">
+            <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+            <span id="intel-toggle-text">Peek Brief & Requirements</span>
+          </button>
+        </div>
+
+        <!-- Hidden Buyer & Seller Requirements Drawer -->
+        <div id="buyer-intel-drawer" class="hidden mt-3 p-3.5 rounded-2xl bg-kavana-bg/90 border border-purple-500/30 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div>
+            <span class="text-slate-400 block mb-0.5">Offer & Seller Role</span>
+            <span id="brief-product" class="text-white font-medium block">Luxury 4BHK Sky Villa</span>
+            <span id="brief-seller-role" class="text-purple-300 text-[11px] block mt-0.5">Role: Consultative Closer</span>
+          </div>
+          <div>
+            <span class="text-slate-400 block mb-0.5">Surface Objection</span>
+            <span id="brief-objection" class="text-amber-300 font-medium">Price is 14% higher than competitor</span>
+          </div>
+          <div>
+            <span class="text-slate-400 block mb-0.5">Admin Mandatory Win Checklist</span>
+            <ul id="brief-requirements" class="text-emerald-300 font-medium space-y-0.5 list-disc list-inside"></ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chat & Stage Dialogue Feed -->
+      <div id="chat-feed" class="flex-1 min-h-[340px] max-h-[52vh] overflow-y-auto glass-panel rounded-3xl p-4 sm:p-6 space-y-4 border border-kavana-border scene-gradient">
+        <!-- Messages injected here -->
+      </div>
+
+      <!-- Quick Tactical Dialogue Suggestions -->
+      <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar" id="quick-prompts-bar">
+        <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider shrink-0 flex items-center gap-1">
+          <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-400"></i> Tactics:
+        </span>
+        <div id="quick-prompts-list" class="flex items-center gap-2">
+          <!-- Dynamic tactical pills -->
+        </div>
+      </div>
+
+      <!-- Bottom Input Deck (Text + Real-Time Mic Input) -->
+      <div class="glass-panel rounded-3xl p-3 border border-kavana-border">
+        <!-- Active Voice Listening Indicator -->
+        <div id="voice-listening-banner" class="hidden mb-2 px-4 py-2 rounded-2xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="flex items-center gap-1 h-6">
+              <span class="voice-bar w-1 bg-rose-400 rounded-full"></span>
+              <span class="voice-bar w-1 bg-rose-400 rounded-full"></span>
+              <span class="voice-bar w-1 bg-rose-400 rounded-full"></span>
+              <span class="voice-bar w-1 bg-rose-400 rounded-full"></span>
+              <span class="voice-bar w-1 bg-rose-400 rounded-full"></span>
+            </div>
+            <span class="text-xs font-medium text-rose-200">Listening to your pitch... Speak clearly now.</span>
+          </div>
+          <button onclick="stopVoiceRecognition()" class="text-xs font-semibold text-rose-300 hover:text-white px-2.5 py-1 rounded-lg bg-rose-500/20">Done</button>
+        </div>
+
+        <form id="chat-form" onsubmit="handleSendMessage(event)" class="flex items-end gap-2">
+          <button type="button" id="mic-btn" onclick="toggleVoiceRecognition()" title="Speak your response" class="p-3.5 rounded-2xl bg-kavana-card border border-kavana-border text-slate-300 hover:text-white hover:border-purple-500/50 transition shrink-0">
+            <i data-lucide="mic" class="w-5 h-5"></i>
+          </button>
+          
+          <div class="flex-1 relative">
+            <textarea id="user-input" rows="1" placeholder="Type your sales response or click the mic to speak..." class="w-full bg-kavana-bg/90 text-white placeholder-slate-500 text-sm rounded-2xl px-4 py-3.5 border border-kavana-border focus:outline-none focus:border-purple-500 resize-none max-h-28" onkeydown="handleInputKeydown(event)"></textarea>
+          </div>
+
+          <button type="submit" id="send-btn" class="p-3.5 rounded-2xl bg-gradient-to-r from-kavana-accent to-kavana-pink text-white font-semibold shadow-lg shadow-purple-500/25 hover:opacity-95 transition shrink-0 flex items-center justify-center">
+            <i data-lucide="send" class="w-5 h-5"></i>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 4: DEAL EVALUATION & CLOSING SCORECARD REPORT                    -->
+    <!-- ===================================================================== -->
+    <section id="view-report" class="hidden space-y-6 animate-fadeIn pb-10">
+      <!-- Loading Overlay while Gemini analyzes transcript -->
+      <div id="report-loading" class="glass-panel rounded-3xl p-12 text-center space-y-4 border border-kavana-border">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-purple-500/20 border border-purple-500/40 flex items-center justify-center animate-pulse">
+          <i data-lucide="brain-circuit" class="w-8 h-8 text-purple-400"></i>
+        </div>
+        <h2 class="font-display text-xl font-bold text-white">AI Sales Master is Analyzing Your Call...</h2>
+        <p class="text-sm text-slate-400 max-w-md mx-auto">Reviewing your discovery questions, objection handling, Admin mandatory criteria compliance, and missed closing triggers.</p>
+      </div>
+
+      <!-- Report Content Container -->
+      <div id="report-content" class="hidden space-y-6">
+        
+        <!-- Top Scorecard Hero -->
+        <div class="glass-panel rounded-3xl p-6 sm:p-8 border border-kavana-border scene-gradient">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div class="space-y-2 max-w-xl">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider" id="rep-outcome-badge">
+                DEAL STATUS: CLOSED WON
+              </div>
+              <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white" id="rep-headline">Strong Value Framing, Needed Earlier Urgency</h2>
+              <p class="text-sm text-slate-300 leading-relaxed" id="rep-summary">Summary goes here...</p>
+            </div>
+
+            <!-- Overall Score Ring -->
+            <div class="flex items-center gap-5 bg-kavana-bg/80 p-5 rounded-3xl border border-kavana-border shrink-0">
+              <div class="relative w-24 h-24 flex items-center justify-center">
+                <svg class="w-24 h-24 -rotate-90" viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="42" stroke="#1E293B" stroke-width="10" fill="none" />
+                  <circle id="rep-score-circle" cx="50" cy="50" r="42" stroke="#8B5CF6" stroke-width="10" stroke-linecap="round" fill="none" stroke-dasharray="264" stroke-dashoffset="50" class="transition-all duration-1000" />
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                  <span id="rep-score-num" class="font-display text-2xl font-extrabold text-white">82</span>
+                  <span class="text-[10px] uppercase tracking-wider text-slate-400">/ 100</span>
+                </div>
+              </div>
+              <div class="space-y-1 text-xs">
+                <div class="text-slate-400">Buyer Persona</div>
+                <div id="rep-buyer-name" class="font-bold text-white text-sm">Vikram Mehta</div>
+                <div id="rep-deal-size" class="text-emerald-400 font-semibold">₹2.4 Cr Deal</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 Core Skill Breakdown Bars -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-8 pt-6 border-t border-kavana-border/70">
+            <div class="bg-kavana-bg/60 p-4 rounded-2xl border border-kavana-border">
+              <div class="flex justify-between text-xs font-semibold mb-2">
+                <span class="text-slate-300">Rapport & Discovery</span>
+                <span id="skill-discovery-val" class="text-purple-400">80%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                <div id="skill-discovery-bar" class="h-full bg-purple-500 rounded-full" style="width: 80%"></div>
+              </div>
+            </div>
+
+            <div class="bg-kavana-bg/60 p-4 rounded-2xl border border-kavana-border">
+              <div class="flex justify-between text-xs font-semibold mb-2">
+                <span class="text-slate-300">Value Framing</span>
+                <span id="skill-value-val" class="text-blue-400">75%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                <div id="skill-value-bar" class="h-full bg-blue-500 rounded-full" style="width: 75%"></div>
+              </div>
+            </div>
+
+            <div class="bg-kavana-bg/60 p-4 rounded-2xl border border-kavana-border">
+              <div class="flex justify-between text-xs font-semibold mb-2">
+                <span class="text-slate-300">Objection Handling</span>
+                <span id="skill-objection-val" class="text-amber-400">70%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                <div id="skill-objection-bar" class="h-full bg-amber-500 rounded-full" style="width: 70%"></div>
+              </div>
+            </div>
+
+            <div class="bg-kavana-bg/60 p-4 rounded-2xl border border-kavana-border">
+              <div class="flex justify-between text-xs font-semibold mb-2">
+                <span class="text-slate-300">Urgency & Closing</span>
+                <span id="skill-closing-val" class="text-emerald-400">85%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                <div id="skill-closing-bar" class="h-full bg-emerald-500 rounded-full" style="width: 85%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Admin Mandatory Win Criteria Audit -->
+        <div class="glass-panel rounded-3xl p-6 border border-amber-500/30 space-y-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+              <i data-lucide="clipboard-check" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="font-display font-bold text-lg text-white">Admin Win-Criteria Audit</h3>
+              <p class="text-xs text-slate-400">Evaluation against mandatory requirements set in Admin Studio</p>
+            </div>
+          </div>
+          <div id="rep-criteria-audit" class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Two-Column Detailed Coaching Breakdown -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- What Worked Well -->
+          <div class="glass-panel rounded-3xl p-6 border border-kavana-border space-y-4">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="font-display font-bold text-lg text-white">What Worked Well</h3>
+                <p class="text-xs text-slate-400">Moments that built buyer trust and momentum</p>
+              </div>
+            </div>
+            <ul id="rep-strengths-list" class="space-y-3 text-sm text-slate-300">
+              <!-- Populated dynamically -->
+            </ul>
+          </div>
+
+          <!-- Hidden Pain Point & Missed Opportunities -->
+          <div class="glass-panel rounded-3xl p-6 border border-kavana-border space-y-4">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400">
+                <i data-lucide="target" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="font-display font-bold text-lg text-white">What Could Have Closed Faster</h3>
+                <p class="text-xs text-slate-400">Missed psychological triggers & gap analysis</p>
+              </div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-purple-500/10 border border-purple-500/25 text-xs">
+              <span class="font-bold text-purple-300 uppercase tracking-wider block mb-1">Buyer's Hidden Trigger Revealed:</span>
+              <p id="rep-hidden-trigger" class="text-slate-200">Hidden pain point text...</p>
+            </div>
+            <ul id="rep-missed-list" class="space-y-3 text-sm text-slate-300">
+              <!-- Populated dynamically -->
+            </ul>
+          </div>
+        </div>
+
+        <!-- Exact Line-by-Line Closing Rewrites ("Say This Instead") -->
+        <div class="glass-panel rounded-3xl p-6 border border-kavana-border space-y-4">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+              <i data-lucide="message-square-quote" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="font-display font-bold text-lg text-white">Winning Script Rewrites ("What to Say to Close")</h3>
+              <p class="text-xs text-slate-400">Exact high-converting phrasing tailored to this buyer's objections</p>
+            </div>
+          </div>
+          <div id="rep-rewrites-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Action Footer -->
+        <div class="flex flex-wrap items-center justify-center gap-4 pt-2">
+          <button onclick="replayCurrentScenario()" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-kavana-accent to-kavana-pink text-white font-semibold text-sm shadow-lg shadow-purple-500/25 hover:opacity-95 transition flex items-center gap-2">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            <span>Replay Scenario with Insights</span>
+          </button>
+          <button onclick="switchView('lobby')" class="px-6 py-3.5 rounded-2xl bg-kavana-card border border-kavana-border text-white font-semibold text-sm hover:border-purple-500/50 transition flex items-center gap-2">
+            <i data-lucide="layout-grid" class="w-4 h-4 text-purple-400"></i>
+            <span>Back to Roleplay Arena</span>
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Subtle Footer -->
+  <footer class="border-t border-kavana-border/60 py-4 px-4 text-center text-[11px] text-slate-500">
+    AI Sales Master • Real-Time AI Buyer Simulation, Admin Scenario Architect & Deal Closing Intelligence
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC & GEMINI API INTEGRATION                            -->
+  <!-- ===================================================================== -->
+  <script>
+    // Gemini API Setup (Proxied securely via Express /api/gemini)
+    const GEMINI_MODEL = "gemini-2.5-flash";
+    const ADMIN_PIN = "1234";
+    const STORAGE_KEY = "ai_sales_master_scenarios_v1";
+    const GH_CONFIG_KEY = "ai_sales_master_gh_cfg_v1";
+    const GH_TOKEN_SESSION_KEY = "ai_sales_master_gh_pat_session";
+    // ADMIN STUDIO CLICK-TO-SELECT CATALOGS (Buyer, Seller, Stages & Rules)
+    // =========================================================================
+    const ADMIN_CATALOG = {
+      industries: [
+        { label: "Real Estate", icon: "🏙️" },
+        { label: "Home Elevators & Interiors", icon: "🛗" },
+        { label: "B2B SaaS & Enterprise Tech", icon: "💻" },
+        { label: "Automotive & EVs", icon: "🏍️" },
+        { label: "FinTech & Banking", icon: "💳" },
+        { label: "Healthcare & MedTech", icon: "🏥" },
+        { label: "Insurance & Wealth", icon: "📈" },
+        { label: "Solar & Clean Energy", icon: "☀️" },
+        { label: "Logistics & Supply Chain", icon: "🚛" },
+        { label: "CyberSecurity & Compliance", icon: "🛡️" },
+        { label: "Hospitality & Events", icon: "✨" },
+        { label: "Manufacturing & Industrial", icon: "⚙️" }
+      ],
+      dealStages: [
+        { label: "Cold Outreach", desc: "Initial pattern-interrupt pitch", icon: "📞" },
+        { label: "Discovery Call", desc: "Uncovering core business/family pain", icon: "🔍" },
+        { label: "Live Site Visit / Demo", desc: "Hands-on walkthrough & proof", icon: "🏢" },
+        { label: "Price Negotiation", desc: "Defending margin against rivals", icon: "⚖️" },
+        { label: "Stalled Deal Revival", desc: "Re-engaging a silent prospect", icon: "🔄" },
+        { label: "Executive Renewal", desc: "Upselling & locking multi-year term", icon: "🤝" }
+      ],
+      difficulties: [
+        { level: "Rookie", subtitle: "Warm & Curious", badge: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40", meters: { trust: 65, intent: 55, guard: 40 } },
+        { level: "Challenger", subtitle: "Analytical & Guarded", badge: "bg-amber-500/20 text-amber-300 border-amber-500/40", meters: { trust: 45, intent: 35, guard: 70 } },
+        { level: "Enterprise Shark", subtitle: "Tough Negotiator", badge: "bg-rose-500/20 text-rose-300 border-rose-500/40", meters: { trust: 28, intent: 20, guard: 88 } }
+      ],
+      buyerArchetypes: [
+        {
+          id: "analytical-engineer",
+          label: "Analytical Engineer",
+          defaultName: "Vikramaditya Mehta",
+          defaultRole: "VP Engineering • Data-Driven Buyer",
+          avatar: "🧠",
+          avatarBg: "from-purple-600 to-indigo-700",
+          personality: "Sharp, analytical, demands hard numbers, engineering specs, and comparative ROI; dislikes brochure fluff."
+        },
+        {
+          id: "status-luxury",
+          label: "Status-Driven Luxury Buyer",
+          defaultName: "Dr. Ananya Deshpande",
+          defaultRole: "Chief Surgeon • Luxury Homeowner",
+          avatar: "👑",
+          avatarBg: "from-pink-600 to-rose-700",
+          personality: "Decisive, aesthetic-focused, allergic to bulky or noisy compromises, values exclusivity and white-glove service."
+        },
+        {
+          id: "family-homeowner",
+          label: "Family-First Homeowner",
+          defaultName: "Rajeshwar Nair",
+          defaultRole: "Senior Architect • Multi-Gen Family Head",
+          avatar: "🏡",
+          avatarBg: "from-emerald-600 to-teal-700",
+          personality: "Warm yet cautious, prioritizes elderly parents' safety, Vastu compliance, zero-maintenance reliability, and peace of mind."
+        },
+        {
+          id: "csuite-exec",
+          label: "Time-Pressed C-Suite Exec",
+          defaultName: "Siddharth Kulkarni",
+          defaultRole: "Chief Operating Officer • Enterprise",
+          avatar: "⚡",
+          avatarBg: "from-blue-600 to-cyan-700",
+          personality: "Blunt, fast-paced, hates repetitive pitches, respects concise ROI math and zero-friction rollout."
+        },
+        {
+          id: "nri-investor",
+          label: "NRI / Remote Investor",
+          defaultName: "Meera Krishnan",
+          defaultRole: "Managing Partner • Global Fund",
+          avatar: "🌐",
+          avatarBg: "from-violet-600 to-fuchsia-700",
+          personality: "Focused on capital appreciation, rental yield, RERA/legal transparency, and remote turnkey management."
+        },
+        {
+          id: "procurement-lead",
+          label: "Skeptical Procurement Lead",
+          defaultName: "Harishankar Verma",
+          defaultRole: "Head of Vendor Procurement",
+          avatar: "📋",
+          avatarBg: "from-slate-600 to-zinc-800",
+          personality: "Trained to squeeze 15-20% discounts, cites rival quotes constantly, tests vendor margin discipline."
+        },
+        {
+          id: "experiential-enthusiast",
+          label: "Experiential Enthusiast",
+          defaultName: "Kabir Malhotra",
+          defaultRole: "Creative Director • Lifestyle Buyer",
+          avatar: "🏍️",
+          avatarBg: "from-amber-500 to-orange-700",
+          personality: "Enthusiastic, visual, responds to storytelling, comfort upgrades, and hands-on test experiences."
+        },
+        {
+          id: "compliance-officer",
+          label: "Risk-Averse Compliance Officer",
+          defaultName: "Sunita Subramanian",
+          defaultRole: "Chief Risk & Audit Officer",
+          avatar: "🛡️",
+          avatarBg: "from-red-600 to-rose-800",
+          personality: "Prioritizes zero downtime, ISO/regulatory certifications, SLA penalties, and vendor track record."
+        }
+      ],
+      buyerMoods: [
+        "Skeptical & Guarded",
+        "Impatient & Direct",
+        "Warm but Indecisive",
+        "Aggressive Price-Squeezer",
+        "Polite Blow-Off"
+      ],
+      objections: [
+        "Your price is 14% higher than the competitor down the road.",
+        "We already have an existing vendor and switching feels risky.",
+        "Implementation or handover timeline is too long for our schedule.",
+        "I need to consult my spouse / architect / board before deciding.",
+        "I’m worried about after-sales maintenance and hidden AMC costs.",
+        "Your minimum order / retainer commitment is too rigid for us."
+      ],
+      hiddenPainPoints: [
+        "Elderly parents moving in—secretly needs private lift access & zero-step safety.",
+        "Facing an urgent 6-week compliance/client audit and burning too many team hours.",
+        "Recent knee/back strain makes daily stairs or stiff suspension painful.",
+        "Lost money with a cheap vendor last year and secretly fears another failure.",
+        "Wants signature exclusivity to impress visiting peers and VIP guests.",
+        "Current monthly electricity / operational leakage is hurting quarterly EBITDA."
+      ],
+      sellerPersonas: [
+        {
+          id: "consultative-closer",
+          label: "Consultative Closer",
+          avatar: "💼",
+          mandate: "Diagnose hidden family/business pain via open questions before quoting value."
+        },
+        {
+          id: "luxury-advisor",
+          label: "Luxury Lifestyle Advisor",
+          avatar: "🥂",
+          mandate: "Elevate prestige, bespoke craftsmanship, and effortless comfort over discounting."
+        },
+        {
+          id: "technical-architect",
+          label: "Technical Solutions Architect",
+          avatar: "🛠️",
+          mandate: "De-risk engineering concerns with safety certifications and zero-disruption proof."
+        },
+        {
+          id: "roi-strategist",
+          label: "ROI & Value Strategist",
+          avatar: "📊",
+          mandate: "Quantify cost of inaction and lock in a concrete next-step commitment."
+        },
+        {
+          id: "field-specialist",
+          label: "Field Site Specialist",
+          avatar: "📐",
+          mandate: "Translate site measurements, logistics, and execution speed into buyer confidence."
+        },
+        {
+          id: "account-executive",
+          label: "Account Executive",
+          avatar: "🎯",
+          mandate: "Navigate multi-stakeholder sign-offs and drive crisp mutual action plans."
+        }
+      ],
+      mandatoryRequirements: [
+        "Uncover the buyer's hidden personal/business trigger via discovery",
+        "Reframe price premium into long-term ROI or safety value without premature discounting",
+        "Validate and neutralize the competitor comparison calmly",
+        "Propose a specific, low-friction closing next step (site visit / booking / pilot)",
+        "Maintain high empathy and zero defensive pushback"
+      ]
+    };
+
+    // =========================================================================
+    // 20 RICH PRE-SET SCENARIOS ACROSS 15+ SECTORS (USER PORTAL)
+    // =========================================================================
+    const DEFAULT_SCENARIOS = [
+      {
+        id: "preset-01-realestate",
+        scenarioTitle: "Sky Villa Price vs. Value Showdown",
+        name: "Vikramaditya Mehta",
+        role: "SaaS Founder • Luxury Real Estate Buyer",
+        sellerRole: "Consultative Closer",
+        industry: "Real Estate",
+        dealStage: "Live Site Visit / Demo",
+        dealValue: "₹2.4 Cr",
+        difficulty: "Challenger",
+        avatar: "🏙️",
+        avatarBg: "from-purple-600 to-indigo-700",
+        product: "4BHK Sky Villa at Premier Heights",
+        sceneContext: "Private lounge at the experience center. Vikram just toured a rival luxury tower down the road and is checking his watch.",
+        surfaceObjection: "Your price per sq. ft. is 14% higher than the project next door, and possession is 8 months away.",
+        hiddenPainPoint: "His elderly parents are moving in with him; he secretly prioritizes dual private high-speed elevators, zero-step access, and East-facing Vastu compliance—which the rival tower lacks.",
+        personality: "Sharp, analytical, values time and prestige, dislikes pushy brochure reading, warms up when asked insightful family-lifestyle questions.",
+        mandatoryRequirements: [
+          "Uncover the buyer's hidden personal/business trigger via discovery",
+          "Reframe price premium into long-term ROI or safety value without premature discounting",
+          "Propose a specific, low-friction closing next step (site visit / booking / pilot)"
+        ],
+        openingLine: "Look, I’ll be direct with you—I just came from viewing Skyline Towers ten minutes away. They’re quoting 14% less per square foot and promising handover sooner. Why should I pay a premium here?",
+        initialMeters: { trust: 45, intent: 35, guard: 70 },
+        tactics: ["Ask what matters most for his family's daily living", "Highlight private elevator & East-facing Vastu exclusivity", "Compare total appreciation & construction quality"]
+      },
+      {
+        id: "preset-02-elevators",
+        scenarioTitle: "Zero-Pit Home Elevator Aesthetic Pitch",
+        name: "Dr. Ananya Deshpande",
+        role: "Chief Surgeon • Custom Bungalow Owner",
+        sellerRole: "Technical Solutions Architect",
+        industry: "Home Elevators & Interiors",
+        dealStage: "Live Site Visit / Demo",
+        dealValue: "₹16.5 Lakhs",
+        difficulty: "Enterprise Shark",
+        avatar: "🛗",
+        avatarBg: "from-pink-600 to-rose-700",
+        product: "Gearless Pneumatic Home Elevator (G+2)",
+        sceneContext: "On-site consultation at Dr. Ananya's under-construction 3-storey bungalow. Her architect warned her that retrofitting a lift shaft will ruin living room aesthetics.",
+        surfaceObjection: "My architect says a traditional hydraulic lift needs a deep pit, machine room, and will make the house look like a commercial hospital.",
+        hiddenPainPoint: "She recently had a knee injury and worries about climbing 3 floors after 12-hour hospital shifts, plus wants whisper-quiet operation at night so her kids aren't woken up.",
+        personality: "Decisive, detail-oriented, skeptical of safety claims, deeply cares about quiet aesthetics and structural safety.",
+        mandatoryRequirements: [
+          "Uncover the buyer's hidden personal/business trigger via discovery",
+          "Validate and neutralize the competitor comparison calmly",
+          "Propose a specific, low-friction closing next step (site visit / booking / pilot)"
+        ],
+        openingLine: "Honestly, I’m leaning toward canceling the lift plan altogether. My architect told me we’d have to dig a 5-foot pit and sacrifice our central atrium aesthetics. I don’t want a noisy commercial box in my home.",
+        initialMeters: { trust: 32, intent: 25, guard: 84 },
+        tactics: ["Reassure zero-pit & panoramic glass aesthetics", "Ask about late-night noise concerns & family comfort", "Demonstrate European safety & whisper-quiet drive"]
+      },
+      {
+        id: "preset-03-saas",
+        scenarioTitle: "Enterprise DevSecOps Compliance Close",
+        name: "Siddharth Kulkarni",
+        role: "VP of Engineering • FinTech Scaleup",
+        sellerRole: "ROI & Value Strategist",
+        industry: "B2B SaaS & Enterprise Tech",
+        dealStage: "Discovery Call",
+        dealValue: "$48,000 / yr",
+        difficulty: "Enterprise Shark",
+        avatar: "💻",
+        avatarBg: "from-blue-600 to-cyan-700",
+        product: "DevSecOps Automated Compliance Cloud",
+        sceneContext: "Video discovery call. Siddharth's team already uses open-source scripts and he hates enterprise sales fluff.",
+        surfaceObjection: "We already built internal scripts for SOC2 checks. Buying another SaaS tool just adds onboarding friction for 90 engineers.",
+        hiddenPainPoint: "They have a major banking enterprise client audit in 6 weeks, and his senior engineers are burning 20 hours/week manually fixing compliance drift instead of shipping product.",
+        personality: "Technical, blunt, allergic to buzzwords, respects ROI math and developer time savings.",
+        mandatoryRequirements: [
+          "Uncover the buyer's hidden personal/business trigger via discovery",
+          "Reframe price premium into long-term ROI or safety value without premature discounting",
+          "Propose a specific, low-friction closing next step (site visit / booking / pilot)"
+        ],
+        openingLine: "Hey, thanks for joining. Just to set expectations—we already run our own automated scripts for compliance monitoring. I have 15 minutes before standup, so tell me why we wouldn't just keep this in-house?",
+        initialMeters: { trust: 30, intent: 25, guard: 85 },
+        tactics: ["Ask how many senior dev hours go into audit prep", "Probe upcoming enterprise client security deadlines", "Show 1-click SDK integration with zero workflow friction"]
+      },
+      {
+        id: "preset-04-automotive",
+        scenarioTitle: "Custom Cruiser Touring Package Close",
+        name: "Kabir Malhotra",
+        role: "Creative Director • Weekend Rider",
+        sellerRole: "Luxury Lifestyle Advisor",
+        industry: "Automotive & EVs",
+        dealStage: "Live Site Visit / Demo",
+        dealValue: "₹3.4 Lakhs",
+        difficulty: "Rookie",
+        avatar: "🏍️",
+        avatarBg: "from-amber-500 to-orange-700",
+        product: "350cc Classic Cruiser + Touring Custom Kit",
+        sceneContext: "Showroom floor on a Saturday morning. Kabir is admiring the matte black & silver cruiser while wearing his riding jacket.",
+        surfaceObjection: "I love the stance, but I’m worried the suspension will feel stiff on bad highway patches and my wife won't find the pillion seat comfortable.",
+        hiddenPainPoint: "He's planning a 1,200 km anniversary road trip to Goa next month and wants a bike that looks like an iconic American cruiser without sacrificing pillion backrest comfort.",
+        personality: "Enthusiastic, visual, experiential buyer who responds well to storytelling, test-ride invitations, and custom touring accessories.",
+        mandatoryRequirements: [
+          "Uncover the buyer's hidden personal/business trigger via discovery",
+          "Propose a specific, low-friction closing next step (site visit / booking / pilot)",
+          "Maintain high empathy and zero defensive pushback"
+        ],
+        openingLine: "Man, the black-and-silver tank finish on this cruiser looks killer! My only hesitation is whether it can actually handle rough highway stretches two-up without my wife complaining after an hour.",
+        initialMeters: { trust: 65, intent: 55, guard: 40 },
+        tactics: ["Ask where his next big road trip is planned", "Suggest plush touring seat + backrest bundle", "Invite him & his wife for a highway test ride today"]
+      },
+      {
+        id: "preset-05-fintech",
+        scenarioTitle: "B2B Treasury & Cross-Border FX Switch",
+        name: "Rohan Chatterjee",
+        role: "CFO • Export Manufacturing Group",
+        sellerRole: "ROI & Value Strategist",
+        industry: "FinTech & Banking",
+        dealStage: "Price Negotiation",
+        dealValue: "₹28 Lakhs / yr",
+        difficulty: "Challenger",
+        avatar: "💳",
+        avatarBg: "from-indigo-600 to-blue-800",
+        product: "Automated Multi-Currency Treasury & FX API",
+        sceneContext: "Boardroom review in Mumbai. Rohan has banked with a legacy PSU bank for 12 years and dislikes switching payment rails.",
+        surfaceObjection: "Our current bank gives us a dedicated relationship manager. Why move ₹40 Cr of export receivables to a newer FinTech platform?",
+        hiddenPainPoint: "Hidden FX spread markups of 1.8% and 4-day e-FIRC reconciliation delays cost him ₹55 Lakhs last year and stall GST refunds.",
+        personality: "Numbers-first CFO, cautious about regulatory compliance, warms up immediately when shown basis-point savings.",
+        mandatoryRequirements: [
+          "Uncover the buyer's hidden personal/business trigger via discovery",
+          "Reframe price premium into long-term ROI or safety value without premature discounting",
+          "Propose a specific, low-friction closing next step (site visit / booking / pilot)"
+        ],
+        openingLine: "We’ve processed all our export inward remittances through our existing corporate bank for over a decade. Switching treasury workflows creates audit headaches—what makes this worth the disruption?",
+        initialMeters: { trust: 42, intent: 34, guard: 72 },
+        tactics: ["Ask about current FX spread markups & e-FIRC turnaround time", "Quantify basis-point savings on ₹40 Cr volume", "Offer a risk-free parallel pilot on one export corridor"]
+      },
+      {
+        id: "preset-06-medtech",
+        scenarioTitle: "AI Radiology Triage Suite Hospital Pitch",
+        name: "Dr. Arvind Kulkarni",
+        role: "Medical Director • 300-Bed Multi-Specialty Hospital",
+        sellerRole: "Technical Solutions Architect",
+        industry: "Healthcare & MedTech",
+        dealStage: "Discovery Call",
+        dealValue: "₹45 Lakhs",
+        difficulty: "Enterprise Shark",
+        avatar: "🏥",
+        avatarBg: "from-teal-600 to-emerald-800",
+        product: "AI Chest & Neuro CT Triage Platform",
+        sceneContext: "Hospital admin wing between surgeries. Dr. Kulkarni is skeptical of AI diagnostic tools replacing radiologist judgment.",
+        surfaceObjection: "Our senior radiologists already read every scan. Adding AI software feels like an expensive gimmick that slows down PACS.",
+        hiddenPainPoint: "Night-shift emergency trauma strokes take 55 minutes for stat reporting because senior radiologists are off-site, risking patient outcomes and medico-legal liability.",
+        personality: "Clinical, evidence-driven, hates hype, respects peer-reviewed sensitivity metrics and zero-click PACS integration.",
+        mandatoryRequirements: [
+          "Uncover the buyer's hidden personal/business trigger via discovery",
+          "Validate and neutralize the competitor comparison calmly",
+          "Propose a specific, low-friction closing next step (site visit / booking / pilot)"
+        ],
+        openingLine: "I’ve seen three AI radiology demos this quarter, and my head of department says they just create false-positive alert fatigue. Why should we spend ₹45 Lakhs on another overlay?",
+        initialMeters: { trust: 28, intent: 22, guard: 86 },
+        tactics: ["Ask about night-shift emergency stroke & trauma turnaround times", "Position AI as a 90-second critical alert co-pilot, not a replacement", "Propose a 14-day retrospective shadow audit on past scans"]
+      },
+      {
+        id: "preset-07-wealth",
+        scenarioTitle: "HNI Family Office Wealth & Succession Plan",
+        name: "Meera Krishnan",
+        role: "Second-Gen Industrialist • HNI Investor",
+        sellerRole: "Consultative Closer",
+        industry: "Insurance & Wealth",
+        dealStage: "Discovery Call",
+        dealValue: "₹1.2 Cr AUM",
+        difficulty: "Challenger",
+        avatar: "📈",
+        avatarBg: "from-violet-600 to-purple-800",
+        product: "Private Wealth & Key-Man Estate Trust",
+        sceneContext: "Quiet coffee meeting at a private club. Meera already has three private bankers pitching her mutual funds every week.",
+        surfaceObjection: "I already have two wealth managers at top banks, and honestly their portfolios all look identical while charging 1.5% trail fees.",
+        hiddenPainPoint: "85% of her family net worth is locked inside illiquid factory equity, and she has zero ring-fenced liquidity or succession trust if a sudden health or business shock hits.",
+        personality: "Sophisticated, guarded against product pushers, values fiduciary discretion and estate ring-fencing.",
+        mandatoryRequirements: [
+          "Uncover the buyer's hidden personal/business trigger via discovery",
+          "Reframe price premium into long-term ROI or safety value without premature discounting",
+          "Maintain high empathy and zero defensive pushback"
+        ],
+        openingLine: "To be candid, I’m fatigued by relationship managers showing me another PMS deck. My existing banks already manage my equity allocations—what could you possibly bring to the table?",
+        initialMeters: { trust: 40, intent: 30, guard: 75 },
+        tactics: ["Ask how much of her wealth is tied to business equity vs. ring-fenced liquidity", "Discuss Married Women's Property Act / family trust protection", "Offer a confidential liquidity stress-test session"]
+      },
+      {
+        id: "preset-08-solar",
+        scenarioTitle: "Commercial Rooftop Captive Solar PPA",
+        name: "Maheshwar Patil",
+        role: "Managing Director • Cold Storage & Agro Plant",
+        sellerRole: "ROI & Value Strategist",
+        industry: "Solar & Clean Energy",
+        dealStage: "Price Negotiation",
+        dealValue: "₹85 Lakhs",
+        difficulty: "Challenger",
+        avatar: "☀️",
+        avatarBg: "from-amber-500 to-yellow-700",
+        product: "250 kW Bifacial Industrial Rooftop Solar",
+        sceneContext: "Factory office overlooking the warehouse roof. Maheshwar received a local installer quote that is ₹11 Lakhs cheaper.",
+        surfaceObjection: "A local EPC contractor quoted ₹11 Lakhs less for the exact same 250 kW capacity. Why is your quote so much higher?",
+        hiddenPainPoint: "His cold storage compressors run 24/7, and a cheap inverter failure or roof leak during monsoon would spoil ₹2 Cr worth of perishable inventory.",
+        personality: "Practical factory owner, watches cash flow closely, respects durability guarantees and net-metering speed.",
+        mandatoryRequirements: [
+          "Uncover the buyer's hidden personal/business trigger via discovery",
+          "Reframe price premium into long-term ROI or safety value without premature discounting",
+          "Validate and neutralize the competitor comparison calmly"
+        ],
+        openingLine: "I have two quotes on my desk right now. Both say 250 kW solar, but yours is ₹11 Lakhs costlier. Solar panels are a commodity—why shouldn't I go with the lower bid?",
+        initialMeters: { trust: 45, intent: 38, guard: 68 },
+        tactics: ["Ask what happens to cold-storage stock if power or roof integrity fails", "Compare Tier-1 N-type degradation & 25-year performance warranty", "Show 3.2-year payback math with accelerated depreciation"]
+      },
+      {
+        id: "preset-09-logistics",
+        scenarioTitle: "Pan-India Cold-Chain 3PL Contract",
+        name: "Nandini Rao",
+        role: "VP Supply Chain • D2C Dairy & Gourmet Brand",
+        sellerRole: "Account Executive",
+        industry: "Logistics & Supply Chain",
+        dealStage: "Stalled Deal Revival",
+        dealValue: "₹60 Lakhs / yr",
+        difficulty: "Challenger",
+        avatar: "🚛",
+        avatarBg: "from-sky-600 to-blue-800",
+        product: "IoT-Monitored Temperature-Controlled 3PL Fleet",
+        sceneContext: "Follow-up call after Nandini went silent for two weeks following an initial rate card submission.",
+        surfaceObjection: "Your per-kg freight rate is 8% higher than our regional transporters, and my team is too swamped to onboard a new 3PL right now.",
+        hiddenPainPoint: "She is suffering a 9% transit spoilage rate in Tier-2 cities because drivers switch off reefers at night to save diesel, hurting Amazon & Blinkit vendor scores.",
+        personality: "Overworked operations leader, hates empty promises, values live GPS temperature telemetry and SLA penalties.",
+        mandatoryRequirements: [
+          "Uncover the buyer's hidden personal/business trigger via discovery",
+          "Reframe price premium into long-term ROI or safety value without premature discounting",
+          "Propose a specific, low-friction closing next step (site visit / booking / pilot)"
+        ],
+        openingLine: "Sorry for the radio silence—we’re entering peak festive dispatch. Honestly, your rate card came in 8% higher than our current transporters, so we decided to hold off for now.",
+        initialMeters: { trust: 44, intent: 32, guard: 72 },
+        tactics: ["Ask what current transit spoilage & marketplace SLA penalties cost her", "Highlight tamper-proof live IoT reefer temperature alerts", "Propose taking over just her highest-spoilage lane for 30 days"]
+      },
+      {
+        id: "preset-10-cybersecurity",
+        scenarioTitle: "Zero-Trust Managed SOC for NBFC",
+        name: "Sunita Subramanian",
+        role: "Chief Information Security Officer • NBFC",
+        sellerRole: "Technical Solutions Architect",
+        industry: "CyberSecurity & Compliance",
+        dealStage: "Executive Renewal",
+        dealValue: "₹52 Lakhs / yr",
+        difficulty: "Enterprise Shark",
+        avatar: "🛡️",
+        avatarBg: "from-red-600 to-rose-800",
+        product: "24/7 AI-Assisted Managed SOC & RBI Audit Shield",
+        sceneContext: "Quarterly security review. Sunita is evaluating consolidating three point tools into a single managed SOC.",
+        surfaceObjection: "We already have an SIEM license and two L1 analysts. Outsourcing SOC monitoring raises data residency concerns under RBI guidelines.",
+        hiddenPainPoint: "Her two L1 analysts are overwhelmed by 4,000 daily false alerts, leaving weekend ransomware vulnerabilities completely unmonitored before an upcoming RBI inspection.",
+        personality: "Strict, compliance-obsessed, demands India-sovereign data residency and sub-15-minute Mean Time to Contain.",
+        mandatoryRequirements: [
+          "Uncover the buyer's hidden personal/business trigger via discovery",
+          "Validate and neutralize the competitor comparison calmly",
+          "Propose a specific, low-friction closing next step (site visit / booking / pilot)"
+        ],
+        openingLine: "Our board is strict about RBI data localization. We already own an SIEM tool—why would I hand over log telemetry to an external Managed SOC?",
+        initialMeters: { trust: 30, intent: 25, guard: 85 },
+        tactics: ["Confirm 100% India-sovereign cloud & RBI compliance alignment", "Ask how weekend & 3 AM ransomware alerts are currently triaged", "Offer a live tabletop breach simulation with her team"]
+      },
+      {
+        id: "preset-11-hospitality",
+        scenarioTitle: "Corporate Offsite & Product Launch Venue",
+        name: "Pranav Deshmukh",
+        role: "Head of Brand Events • Unicorn Tech Firm",
+        sellerRole: "Luxury Lifestyle Advisor",
+        industry: "Hospitality & Events",
+        dealStage: "Live Site Visit / Demo",
+        dealValue: "₹38 Lakhs",
+        difficulty: "Rookie",
+        avatar: "✨",
+        avatarBg: "from-fuchsia-600 to-pink-700",
+        product: "250-Guest Luxury Resort Buyout & Gala Production",
+        sceneContext: "Walkthrough of the grand ballroom and lawn. Pranav is comparing your resort against a downtown 5-star convention hotel.",
+        surfaceObjection: "The downtown hotel is closer to the airport and includes standard AV in their per-pax package without extra lawn buyout fees.",
+        hiddenPainPoint: "At last year's hotel offsite, attendees snuck out to city malls and missed the keynote; he desperately needs a captivating resort atmosphere that keeps all 250 employees engaged together.",
+        personality: "Creative, deadline-stressed, cares deeply about executive impression and seamless event flow.",
+        mandatoryRequirements: [
+          "Uncover the buyer's hidden personal/business trigger via discovery",
+          "Reframe price premium into long-term ROI or safety value without premature discounting",
+          "Propose a specific, low-friction closing next step (site visit / booking / pilot)"
+        ],
+        openingLine: "The lawns here are gorgeous, I’ll give you that. But the downtown convention hotel is 15 minutes from the airport and isn't charging a separate buyout fee. Why should I stretch my budget here?",
+        initialMeters: { trust: 62, intent: 52, guard: 42 },
+        tactics: ["Ask what worked or went wrong at last year's offsite", "Highlight exclusive campus cohesion & sunset gala experience", "Bundle complimentary airport shuttles & AV check to lock dates"]
+      },
+      {
+        id: "preset-12-manufacturing",
+        scenarioTitle: "CNC Robotic Automation Cell Upgrade",
+        name: "Harishankar Verma",
+        role: "Plant Head • Auto-Component Manufacturer",
+        sellerRole: "Field Site Specialist",
+        industry: "Manufacturing & Industrial",
+        dealStage: "Discovery Call",
+        dealValue: "₹95 Lakhs",
+        difficulty: "Challenger",
+        avatar: "⚙️",
+        avatarBg: "from-slate-600 to-zinc-800",
+        product: "6-Axis Robotic Machine Tending Cell",
+        sceneContext: "Shop-floor cabin next to noisy CNC lines. Harishankar believes manual operators are more flexible than robots.",
+        surfaceObjection: "We run high-mix, medium-batch auto parts. Reprogramming a robot every two days will kill our changeover time.",
+        hiddenPainPoint: "Night-shift operator absenteeism is 25%, causing missed OEM delivery schedules and a ₹12 Lakh/month penalty risk from a Tier-1 automaker.",
+        personality: "Veteran mechanical engineer, skeptical of IT jargon, loves cycle-time math and quick-change grippers.",
+        mandatoryRequirements: [
+          "Uncover the buyer's hidden personal/business trigger via discovery",
+          "Reframe price premium into long-term ROI or safety value without premature discounting",
+          "Propose a specific, low-friction closing next step (site visit / booking / pilot)"
+        ],
+        openingLine: "Look around—we change part SKUs every 48 hours on these CNCs. A robotic arm makes sense for mass production, not for a high-mix shop floor like ours.",
+        initialMeters: { trust: 42, intent: 34, guard: 74 },
+        tactics: ["Ask about night-shift operator availability & OEM delivery SLAs", "Explain 8-minute quick-change magnetic grippers & vision presets", "Calculate 14-month payback from 3rd-shift unmanned output"]
+      },
+      {
+        id: "preset-13-edtech",
+        scenarioTitle: "Enterprise AI Upskilling Academy Rollout",
+        name: "Kavita Menon",
+        role: "Chief Human Resources Officer • IT Services",
+        sellerRole: "Account Executive",
+        industry: "B2B SaaS & Enterprise Tech",
+        dealStage: "Stalled Deal Revival",
+        dealValue: "₹75 Lakhs",
+        difficulty: "Rookie",
+        avatar: "🎓",
+        avatarBg: "from-emerald-600 to-cyan-700",
+        product: "Role-Based GenAI & Cloud Sandbox Cohort (1,500 Staff)",
+        sceneContext: "Virtual check-in. Kavita's team already has a generic video-course subscription with low completion rates.",
+        surfaceObjection: "We already pay for an all-you-can-eat video library, and honestly less than 14% of employees finish their courses.",
+        hiddenPainPoint: "Clients are demanding GenAI-certified delivery pods for new RFPs, and her current passive video courses don't produce verifiable project readiness.",
+        personality: "People-centric, metric-driven on completion & billability, tired of shelfware LMS licenses.",
+        mandatoryRequirements: [
+          "Uncover the buyer's hidden personal/business trigger via discovery",
+          "Validate and neutralize the competitor comparison calmly",
+          "Propose a specific, low-friction closing next step (site visit / booking / pilot)"
+        ],
+        openingLine: "We already have an enterprise license with a major video learning platform, and frankly our completion rate is stuck at 14%. Why would adding another training vendor change that?",
+        initialMeters: { trust: 60, intent: 50, guard: 45 },
+        tactics: ["Ask how client RFPs are testing team AI readiness right now", "Contrast passive videos with live graded sandboxes & manager nudges", "Propose a 50-engineer pilot cohort tied to a live client account"]
+      },
+      {
+        id: "preset-14-evfleet",
+        scenarioTitle: "Last-Mile Commercial EV Fleet Transition",
+        name: "Sameer Qureshi",
+        role: "Operations Director • E-Commerce Logistics",
+        sellerRole: "ROI & Value Strategist",
+        industry: "Automotive & EVs",
+        dealStage: "Price Negotiation",
+        dealValue: "₹1.8 Cr (30 Vans)",
+        difficulty: "Challenger",
+        avatar: "🚐",
+        avatarBg: "from-green-600 to-emerald-800",
+        product: "30 Electric Cargo Vans + Depot Fast Chargers",
+        sceneContext: "Hub operations office. Sameer is comparing upfront EV lease cost against diesel cargo vans.",
+        surfaceObjection: "Upfront lease cost per EV van is 22% higher than diesel, and I can’t afford vehicles sitting idle waiting 4 hours to charge.",
+        hiddenPainPoint: "Rising diesel prices compressed his per-parcel margin by 18%, and two major enterprise e-commerce clients mandated 40% green-fleet deliveries by Q3.",
+        personality: "Fast-calculating logistics operator, obsessed with cost-per-km and vehicle uptime.",
+        mandatoryRequirements: [
+          "Uncover the buyer's hidden personal/business trigger via discovery",
+          "Reframe price premium into long-term ROI or safety value without premature discounting",
+          "Propose a specific, low-friction closing next step (site visit / booking / pilot)"
+        ],
+        openingLine: "On paper, going electric sounds great for PR, but the monthly lease is 22% higher than diesel and range anxiety on outer-ring routes will kill our delivery SLAs.",
+        initialMeters: { trust: 46, intent: 36, guard: 68 },
+        tactics: ["Ask about diesel cost per km & enterprise client green-fleet mandates", "Show ₹1.4/km running cost + 45-min fast opportunity charging", "Structure a 5-van route trial with guaranteed uptime SLA"]
+      },
+      {
+        id: "preset-15-luxuryinteriors",
+        scenarioTitle: "Bespoke Italian Modular Kitchen & Wardrobe",
+        name: "Shalini Singhania",
+        role: "Homeowner • Penthouse Renovation",
+        sellerRole: "Luxury Lifestyle Advisor",
+        industry: "Home Elevators & Interiors",
+        dealStage: "Live Site Visit / Demo",
+        dealValue: "₹42 Lakhs",
+        difficulty: "Rookie",
+        avatar: "🥂",
+        avatarBg: "from-rose-500 to-amber-600",
+        product: "Bespoke Anti-Fingerprint Lacquer Kitchen & Walk-In",
+        sceneContext: "Flagship design studio. Shalini is touching finish samples while comparing your quote with a local carpenter contractor.",
+        surfaceObjection: "My interior contractor says he can replicate this exact matte finish using local marine ply and PU paint for half the price.",
+        hiddenPainPoint: "In her previous apartment, local PU paint yellowed and hinges sagged within 18 months—and she hosts high-profile dinner parties where the open show-kitchen is the centerpiece.",
+        personality: "Discerning, aesthetic-driven, values effortless elegance and 15-year hardware warranties.",
+        mandatoryRequirements: [
+          "Uncover the buyer's hidden personal/business trigger via discovery",
+          "Validate and neutralize the competitor comparison calmly",
+          "Propose a specific, low-friction closing next step (site visit / booking / pilot)"
+        ],
+        openingLine: "I love the champagne-bronze profile handles here, truly. But my contractor insists he can build the exact same look on-site with PU polish for ₹20 Lakhs less. Is the factory import really worth double?",
+        initialMeters: { trust: 64, intent: 54, guard: 42 },
+        tactics: ["Ask about her experience with local finishes in her current home", "Demonstrate laser edge-banding, heat resistance & Blum 15-yr warranty", "Offer a 3D lighting & material walkthrough for her exact floorplan"]
+      },
+      {
+        id: "preset-16-coldoutreach-saas",
+        scenarioTitle: "Cold Call: RevOps Forecasting AI",
+        name: "Devansh Agarwal",
+        role: "VP of Sales • B2B Tech Unicorn",
+        sellerRole: "Account Executive",
+        industry: "B2B SaaS & Enterprise Tech",
+        dealStage: "Cold Outreach",
+        dealValue: "$36,000 / yr",
+        difficulty: "Enterprise Shark",
+        avatar: "📞",
+        avatarBg: "from-indigo-600 to-purple-800",
+        product: "AI Deal-Risk & Pipeline Forecasting Engine",
+        sceneContext: "Unscheduled cold call at 4:30 PM. Devansh is between pipeline reviews and ready to hang up in 15 seconds.",
+        surfaceObjection: "We already use Salesforce dashboards and Gong. I’m walking into a meeting—send me an email.",
+        hiddenPainPoint: "His team missed Q2 board forecast by 24% because reps kept 'happy-ears' deals in Commit stage until the final week of the quarter.",
+        personality: "High-energy sales leader, respects sharp pattern-interrupts and peer-level confidence, hangs up on generic scripts.",
+        mandatoryRequirements: [
+          "Uncover the buyer's hidden personal/business trigger via discovery",
+          "Validate and neutralize the competitor comparison calmly",
+          "Propose a specific, low-friction closing next step (site visit / booking / pilot)"
+        ],
+        openingLine: "Yeah, Devansh speaking. Who is this? Look, I have literally 30 seconds before my board prep—make it quick.",
+        initialMeters: { trust: 25, intent: 18, guard: 90 },
+        tactics: ["Use a sharp pattern-interrupt acknowledging the cold call", "Ask how often late-stage 'Commit' deals slip past quarter-end", "Ask for a 12-minute diagnostic slot tomorrow morning"]
+      },
+      {
+        id: "preset-17-commercial-re",
+        scenarioTitle: "Grade-A Managed Office Space Lease",
+        name: "Nikhil Bhardwaj",
+        role: "Co-Founder & CEO • AI Startup (120 Staff)",
+        sellerRole: "Consultative Closer",
+        industry: "Real Estate",
+        dealStage: "Price Negotiation",
+        dealValue: "₹1.4 Cr / yr",
+        difficulty: "Challenger",
+        avatar: "🏢",
+        avatarBg: "from-cyan-600 to-blue-800",
+        product: "12,000 sq. ft. Custom Managed Enterprise Floor",
+        sceneContext: "Skyline business park tour. Nikhil is comparing a 3-year managed lock-in against flexible coworking day-passes.",
+        surfaceObjection: "Signing a 3-year lock-in feels risky when hybrid attendance fluctuates and coworking spaces offer month-to-month flexibility.",
+        hiddenPainPoint: "His Series B investors and enterprise banking clients refuse to visit a noisy shared coworking floor due to IP confidentiality and brand optics.",
+        personality: "Founder-minded, protective of runway, balances burn rate against enterprise credibility.",
+        mandatoryRequirements: [
+          "Uncover the buyer's hidden personal/business trigger via discovery",
+          "Reframe price premium into long-term ROI or safety value without premature discounting",
+          "Propose a specific, low-friction closing next step (site visit / booking / pilot)"
+        ],
+        openingLine: "The private terrace and acoustic pods look great, Nikhil here—but a 36-month lock-in scares me when we’re scaling fast and half the team works hybrid.",
+        initialMeters: { trust: 48, intent: 40, guard: 66 },
+        tactics: ["Ask how enterprise client visits & IP security work in shared coworking", "Offer a built-in expansion right-of-first-refusal clause", "Show per-seat TCO savings vs. scaling coworking passes"]
+      },
+      {
+        id: "preset-18-health-insurance",
+        scenarioTitle: "Corporate Group Health & OPD Wellness Plan",
+        name: "Pallavi Joshi",
+        role: "VP People & Culture • Retail Chain (800 Staff)",
+        sellerRole: "Consultative Closer",
+        industry: "Insurance & Wealth",
+        dealStage: "Executive Renewal",
+        dealValue: "₹48 Lakhs",
+        difficulty: "Rookie",
+        avatar: "🩺",
+        avatarBg: "from-teal-500 to-green-700",
+        product: "Zero-Deductible GMC + Cashless OPD & Dental",
+        sceneContext: "Renewal review 3 weeks before policy expiry. Pallavi's broker sent a cheaper bare-bones hospitalization policy.",
+        surfaceObjection: "Our broker got a renewal quote that is 10% cheaper if we keep a 20% room-rent co-pay and drop OPD cover.",
+        hiddenPainPoint: "Store managers complained loudly last year when maternity and dental claims were rejected, hurting frontline retention ahead of festive hiring.",
+        personality: "Empathetic HR leader, wants zero employee escalations during hospital emergencies.",
+        mandatoryRequirements: [
+          "Uncover the buyer's hidden personal/business trigger via discovery",
+          "Reframe price premium into long-term ROI or safety value without premature discounting",
+          "Maintain high empathy and zero defensive pushback"
+        ],
+        openingLine: "Medical inflation pushed our renewal up this year, so finance is pressuring me to take the broker’s cheaper policy with a 20% co-pay.",
+        initialMeters: { trust: 62, intent: 50, guard: 45 },
+        tactics: ["Ask how many employee claim escalations HR handled last year", "Explain how co-pay deductions create out-of-pocket shock for staff", "Show cashless OPD engagement boosting retention"]
+      },
+      {
+        id: "preset-19-fintech-pos",
+        scenarioTitle: "Omnichannel Smart POS & Loyalty Rollout",
+        name: "Tarun Bansal",
+        role: "Founder • 35-Outlet Specialty Café Chain",
+        sellerRole: "Field Site Specialist",
+        industry: "FinTech & Banking",
+        dealStage: "Live Site Visit / Demo",
+        dealValue: "₹18 Lakhs / yr",
+        difficulty: "Rookie",
+        avatar: "☕",
+        avatarBg: "from-amber-600 to-brown-700",
+        product: "Unified Cloud POS + WhatsApp Auto-Loyalty Engine",
+        sceneContext: "Flagship café counter during afternoon rush. Tarun uses a basic legacy billing machine.",
+        surfaceObjection: "My baristas already know our current billing screen by heart. Retraining 150 staff across 35 cafés sounds painful.",
+        hiddenPainPoint: "He has zero customer phone data from walk-in UPI payments and can't bring repeat customers back during slow weekday afternoons.",
+        personality: "Hands-on hospitality founder, values speed at the counter and repeat customer frequency.",
+        mandatoryRequirements: [
+          "Uncover the buyer's hidden personal/business trigger via discovery",
+          "Propose a specific, low-friction closing next step (site visit / booking / pilot)",
+          "Maintain high empathy and zero defensive pushback"
+        ],
+        openingLine: "Honestly, our current billing terminals work fine and rarely crash. Switching 35 stores just to get prettier analytics isn't high on my priority list.",
+        initialMeters: { trust: 60, intent: 48, guard: 46 },
+        tactics: ["Ask how he currently re-engages walk-in UPI customers on slow days", "Show 1-tap UPI-linked WhatsApp loyalty capture in 3 seconds", "Offer a 1-store weekend pilot with on-site barista setup"]
+      },
+      {
+        id: "preset-20-nri-realestate",
+        scenarioTitle: "NRI Turnkey Rental Yield Penthouse Pitch",
+        name: "Dr. Karthik Subramanian",
+        role: "Senior Consultant • London NHS (NRI Investor)",
+        sellerRole: "Consultative Closer",
+        industry: "Real Estate",
+        dealStage: "Discovery Call",
+        dealValue: "₹3.1 Cr",
+        difficulty: "Enterprise Shark",
+        avatar: "🌐",
+        avatarBg: "from-violet-600 to-indigo-800",
+        product: "Managed Luxury Sky-Deck Residence + 6% Lease Guarantee",
+        sceneContext: "Zoom call at 8:30 PM IST (3:00 PM London time). Karthik had a bad experience with a delayed residential project in India 6 years ago.",
+        surfaceObjection: "Last time I invested in Indian real estate from London, possession slipped by 3 years and finding tenants remotely was a nightmare.",
+        hiddenPainPoint: "He plans to relocate back to India in 4 years with his family and wants an appreciating flagship home that generates hassle-free corporate rental income until then.",
+        personality: "Cautious, analytical NRI, scarred by past builder delays, demands RERA escrow transparency and turnkey property management.",
+        mandatoryRequirements: [
+          "Uncover the buyer's hidden personal/business trigger via discovery",
+          "Validate and neutralize the competitor comparison calmly",
+          "Propose a specific, low-friction closing next step (site visit / booking / pilot)"
+        ],
+        openingLine: "I’ll be honest—after getting burned by a three-year construction delay in 2019, I vowed I’d stick to London index funds rather than buy property remotely in India.",
+        initialMeters: { trust: 28, intent: 22, guard: 86 },
+        tactics: ["Validate his past delay frustration & share RERA milestone escrow proof", "Ask about his 3-to-5 year family plans & passive rental expectations", "Offer a live video site walk + corporate lease desk walkthrough"]
+      }
+    ];
+
+    // Application State
+    let SCENARIOS = [];
+    let currentScenario = null;
+    let conversationHistory = [];
+    let meters = { trust: 45, intent: 35, guard: 70 };
+    let ttsEnabled = true;
+    let isListening = false;
+    let recognition = null;
+    let isGenerating = false;
+
+    // Lobby Filter State
+    let activeSectorFilter = 'all';
+    let activeDiffFilter = 'all';
+
+    // Admin Studio State
+    let isAdminUnlocked = false;
+    let editingScenarioId = null;
+    let adminDraft = {
+      industry: "Real Estate",
+      dealStage: "Live Site Visit / Demo",
+      difficulty: "Challenger",
+      buyerArchetypeId: "analytical-engineer",
+      mood: "Skeptical & Guarded",
+      objections: [ADMIN_CATALOG.objections[0]],
+      pains: [ADMIN_CATALOG.hiddenPainPoints[0]],
+      sellerPersonaId: "consultative-closer",
+      requirements: [
+        ADMIN_CATALOG.mandatoryRequirements[0],
+        ADMIN_CATALOG.mandatoryRequirements[1],
+        ADMIN_CATALOG.mandatoryRequirements[3]
+      ]
+    };
+
+    // Initialize App on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      loadScenariosFromStorage();
+      renderScenarios('all');
+      initAdminStudioUI();
+      loadGitHubConfig();
+      initSpeechRecognition();
+      lucide.createIcons();
+    });
+
+    function loadScenariosFromStorage() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            SCENARIOS = parsed;
+            return;
+          }
+        }
+      } catch (e) {}
+      SCENARIOS = JSON.parse(JSON.stringify(DEFAULT_SCENARIOS));
+      saveScenariosToStorage();
+    }
+
+    function saveScenariosToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(SCENARIOS));
+      } catch (e) {}
+      updateScenarioCounters();
+    }
+
+    function updateScenarioCounters() {
+      const count = SCENARIOS.length;
+      const navCount = document.getElementById('nav-scenario-count');
+      const heroCount = document.getElementById('hero-total-count');
+      const admCount = document.getElementById('admin-scenario-count');
+      if (navCount) navCount.textContent = `(${count})`;
+      if (heroCount) heroCount.textContent = count;
+      if (admCount) admCount.textContent = count;
+    }
+
+    // =========================================================================
+    // PORTAL NAVIGATION
+    // =========================================================================
+    function switchView(viewName) {
+      document.getElementById('view-lobby').classList.add('hidden');
+      document.getElementById('view-admin').classList.add('hidden');
+      document.getElementById('view-roleplay').classList.add('hidden');
+      document.getElementById('view-report').classList.add('hidden');
+
+      document.getElementById(`view-${viewName}`).classList.remove('hidden');
+
+      const lobbyBtn = document.getElementById('nav-lobby-btn');
+      const adminBtn = document.getElementById('nav-admin-btn');
+      if (viewName === 'admin') {
+        adminBtn.classList.add('bg-kavana-card', 'text-white', 'border-amber-400/60', 'shadow-sm');
+        adminBtn.classList.remove('text-slate-300', 'border-transparent');
+        lobbyBtn.classList.remove('bg-kavana-card', 'text-white', 'border-purple-500/50', 'shadow-sm');
+        lobbyBtn.classList.add('text-slate-300', 'border-transparent');
+        updateAdminLockUI();
+      } else {
+        lobbyBtn.classList.add('bg-kavana-card', 'text-white', 'border-purple-500/50', 'shadow-sm');
+        lobbyBtn.classList.remove('text-slate-300', 'border-transparent');
+        adminBtn.classList.remove('bg-kavana-card', 'text-white', 'border-amber-400/60', 'shadow-sm');
+        adminBtn.classList.add('text-slate-300', 'border-transparent');
+      }
+
+      window.speechSynthesis?.cancel();
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // USER PORTAL FILTERING & RENDERING (20+ SCENARIOS)
+    // =========================================================================
+    function renderScenarios(sector = 'all') {
+      activeSectorFilter = sector;
+      updateScenarioCounters();
+      renderSectorFilterPills();
+      applyLobbyFilters();
+    }
+
+    function renderSectorFilterPills() {
+      const bar = document.getElementById('sector-filter-bar');
+      const sectors = ['all', ...new Set(SCENARIOS.map(s => s.industry).filter(Boolean))];
+      bar.innerHTML = sectors.map(sec => {
+        const isActive = activeSectorFilter === sec;
+        const label = sec === 'all' ? `All Sectors (${SCENARIOS.length})` : sec;
+        return `
+          <button onclick="setSectorFilter('${escapeAttr(sec)}')"
+            class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition border ${
+              isActive
+                ? 'bg-gradient-to-r from-kavana-accent to-kavana-pink text-white border-purple-400 shadow-md'
+                : 'bg-kavana-card text-slate-300 border-kavana-border hover:border-purple-500/40'
+            }">
+            ${escapeHTML(label)}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setSectorFilter(sector) {
+      activeSectorFilter = sector;
+      renderSectorFilterPills();
+      applyLobbyFilters();
+    }
+
+    function setDifficultyFilter(diff) {
+      activeDiffFilter = diff;
+      document.querySelectorAll('.diff-pill').forEach(btn => {
+        if (btn.dataset.diff === diff) {
+          btn.classList.remove('bg-kavana-card', 'text-slate-300');
+          btn.classList.add('bg-white', 'text-slate-950');
+        } else {
+          btn.classList.add('bg-kavana-card', 'text-slate-300');
+          btn.classList.remove('bg-white', 'text-slate-950');
+        }
+      });
+      applyLobbyFilters();
+    }
+
+    function resetLobbyFilters() {
+      activeSectorFilter = 'all';
+      activeDiffFilter = 'all';
+      document.getElementById('lobby-search-input').value = '';
+      setDifficultyFilter('all');
+      renderSectorFilterPills();
+      applyLobbyFilters();
+    }
+
+    function applyLobbyFilters() {
+      const query = (document.getElementById('lobby-search-input')?.value || '').trim().toLowerCase();
+      const filtered = SCENARIOS.filter(s => {
+        const matchesSector = activeSectorFilter === 'all' || s.industry === activeSectorFilter;
+        const matchesDiff = activeDiffFilter === 'all' || s.difficulty === activeDiffFilter;
+        const matchesSearch = !query || [
+          s.scenarioTitle, s.name, s.role, s.industry, s.product, s.sellerRole, s.dealStage
+        ].some(field => String(field || '').toLowerCase().includes(query));
+        return matchesSector && matchesDiff && matchesSearch;
+      });
+
+      document.getElementById('visible-scenario-count').textContent = filtered.length;
+      const resetBtn = document.getElementById('reset-filters-btn');
+      if (activeSectorFilter !== 'all' || activeDiffFilter !== 'all' || query) {
+        resetBtn.classList.remove('hidden');
+      } else {
+        resetBtn.classList.add('hidden');
+      }
+
+      renderScenariosGrid(filtered);
+    }
+
+    function renderScenariosGrid(list) {
+      const grid = document.getElementById('scenario-grid');
+      grid.innerHTML = '';
+
+      if (list.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full glass-panel rounded-3xl p-10 text-center border border-kavana-border space-y-3">
+            <div class="text-3xl">🔍</div>
+            <h3 class="font-display font-bold text-lg text-white">No matching scenarios found</h3>
+            <p class="text-xs text-slate-400">Try clearing your sector/difficulty filters or create a custom scenario in the Admin Backend.</p>
+            <button onclick="resetLobbyFilters()" class="px-4 py-2 rounded-xl bg-purple-600 text-white text-xs font-semibold">Reset Filters</button>
+          </div>
+        `;
+        return;
+      }
+
+      list.forEach(scenario => {
+        const diffColors = {
+          'Rookie': 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+          'Challenger': 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+          'Enterprise Shark': 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+        };
+        const badgeStyle = diffColors[scenario.difficulty] || diffColors['Challenger'];
+        const isCustomAdmin = String(scenario.id).startsWith('adm-');
+
+        const card = document.createElement('div');
+        card.className = "group glass-panel rounded-3xl p-6 border border-kavana-border hover:border-purple-500/50 transition-all duration-300 flex flex-col justify-between gap-5 hover:-translate-y-1 shadow-xl";
+        card.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3.5">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${scenario.avatarBg} flex items-center justify-center text-2xl shadow-lg border border-white/15 shrink-0">
+                  ${scenario.avatar}
+                </div>
+                <div>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-purple-400">${escapeHTML(scenario.industry)}</span>
+                    ${scenario.dealStage ? `<span class="text-[10px] px-2 py-0.2 rounded bg-white/5 text-slate-300 border border-white/10">${escapeHTML(scenario.dealStage)}</span>` : ''}
+                    ${isCustomAdmin ? `<span class="text-[10px] px-2 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-semibold">Admin Custom</span>` : ''}
+                  </div>
+                  <h3 class="font-display font-bold text-lg text-white group-hover:text-purple-300 transition mt-0.5">${escapeHTML(scenario.scenarioTitle || scenario.name)}</h3>
+                  <p class="text-xs text-slate-400">Buyer: <strong class="text-slate-200">${escapeHTML(scenario.name)}</strong> • ${escapeHTML(scenario.role)}</p>
+                </div>
+              </div>
+              <div class="flex flex-col items-end gap-1.5 shrink-0">
+                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${badgeStyle}">${escapeHTML(scenario.difficulty)}</span>
+                <span class="text-xs font-bold text-emerald-400">${escapeHTML(scenario.dealValue)}</span>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-kavana-bg/80 border border-kavana-border/80 space-y-1.5">
+              <div class="flex items-center justify-between gap-2 text-[11px] font-semibold text-slate-400">
+                <span>Offer: <span class="text-white">${escapeHTML(scenario.product)}</span></span>
+                <span class="text-purple-300 shrink-0">Your Role: ${escapeHTML(scenario.sellerRole || 'Closer')}</span>
+              </div>
+              <p class="text-xs text-slate-300 leading-relaxed line-clamp-2">"${escapeHTML(scenario.openingLine)}"</p>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-2 border-t border-kavana-border/60">
+            <div class="flex items-center gap-3 text-[11px] text-slate-400">
+              <span class="flex items-center gap-1"><i data-lucide="shield" class="w-3.5 h-3.5 text-blue-400"></i> Trust ${scenario.initialMeters.trust}%</span>
+              <span class="flex items-center gap-1"><i data-lucide="check-square" class="w-3.5 h-3.5 text-emerald-400"></i> ${(scenario.mandatoryRequirements || []).length} Win Rules</span>
+            </div>
+            <button onclick="startScenario('${scenario.id}')" class="px-4 py-2 rounded-xl bg-white text-slate-950 font-semibold text-xs hover:bg-purple-400 hover:text-white transition flex items-center gap-1.5 shadow-md">
+              <span>Enter Scene</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // ADMIN BACKEND ACCESS CONTROL & COMPREHENSIVE CLICK-TO-SELECT BUILDER
+    // =========================================================================
+    function unlockAdminStudio(e) {
+      e.preventDefault();
+      const pin = document.getElementById('admin-pin-input').value.trim();
+      if (pin === ADMIN_PIN) {
+        isAdminUnlocked = true;
+        document.getElementById('admin-pin-input').value = '';
+        updateAdminLockUI();
+        showToast('Admin Backend unlocked! Full staging & scenario rights active.', 'success');
+      } else {
+        showToast('Invalid Admin PIN. Hint: Use 1234 for Admin access.', 'error');
+      }
+    }
+
+    function quickDemoAdminUnlock() {
+      isAdminUnlocked = true;
+      updateAdminLockUI();
+      showToast('Admin Backend unlocked!', 'success');
+    }
+
+    function lockAdminStudio() {
+      isAdminUnlocked = false;
+      updateAdminLockUI();
+      showToast('Admin Backend locked.', 'info');
+    }
+
+    function updateAdminLockUI() {
+      const lockScreen = document.getElementById('admin-lock-screen');
+      const workspace = document.getElementById('admin-workspace');
+      const lockIcon = document.getElementById('admin-nav-lock-icon');
+
+      if (isAdminUnlocked) {
+        lockScreen.classList.add('hidden');
+        workspace.classList.remove('hidden');
+        lockIcon.setAttribute('data-lucide', 'unlock');
+        lockIcon.classList.remove('text-amber-400');
+        lockIcon.classList.add('text-emerald-400');
+        renderManagedScenarioList();
+      } else {
+        lockScreen.classList.remove('hidden');
+        workspace.classList.add('hidden');
+        lockIcon.setAttribute('data-lucide', 'lock');
+        lockIcon.classList.add('text-amber-400');
+        lockIcon.classList.remove('text-emerald-400');
+      }
+      lucide.createIcons();
+    }
+
+    function initAdminStudioUI() {
+      // 1. Industry Chips (12 Sectors)
+      document.getElementById('adm-industry-chips').innerHTML = ADMIN_CATALOG.industries.map(ind => `
+        <button type="button" onclick="selectAdminIndustry('${escapeAttr(ind.label)}')" data-val="${escapeAttr(ind.label)}"
+          class="select-chip adm-ind-chip px-3 py-2 rounded-xl bg-kavana-bg border border-kavana-border text-xs font-medium text-slate-300 hover:border-purple-500/40 flex items-center gap-1.5">
+          <span>${ind.icon}</span>
+          <span>${escapeHTML(ind.label)}</span>
+        </button>
+      `).join('');
+
+      // 2. Deal Stage & Setting Chips (6 Stages)
+      document.getElementById('adm-stage-chips').innerHTML = ADMIN_CATALOG.dealStages.map(st => `
+        <button type="button" onclick="selectAdminStage('${escapeAttr(st.label)}')" data-val="${escapeAttr(st.label)}"
+          class="select-chip adm-stage-chip p-2.5 rounded-2xl bg-kavana-bg border border-kavana-border text-left hover:border-purple-500/40">
+          <div class="text-xs font-bold text-white flex items-center gap-1.5"><span>${st.icon}</span><span>${escapeHTML(st.label)}</span></div>
+          <div class="text-[10px] text-slate-400 mt-0.5 line-clamp-1">${escapeHTML(st.desc)}</div>
+        </button>
+      `).join('');
+
+      // 3. Difficulty Chips
+      document.getElementById('adm-difficulty-chips').innerHTML = ADMIN_CATALOG.difficulties.map(d => `
+        <button type="button" onclick="selectAdminDifficulty('${escapeAttr(d.level)}')" data-val="${escapeAttr(d.level)}"
+          class="select-chip adm-diff-chip p-3 rounded-2xl bg-kavana-bg border border-kavana-border text-left hover:border-purple-500/40">
+          <div class="text-xs font-bold text-white">${escapeHTML(d.level)}</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">${escapeHTML(d.subtitle)}</div>
+        </button>
+      `).join('');
+
+      // 4. Buyer Archetype Cards (8 Personas)
+      document.getElementById('adm-buyer-cards').innerHTML = ADMIN_CATALOG.buyerArchetypes.map(b => `
+        <button type="button" onclick="selectAdminBuyer('${b.id}')" data-val="${b.id}"
+          class="select-chip adm-buyer-card p-3 rounded-2xl bg-kavana-bg border border-kavana-border text-left hover:border-purple-500/40 flex items-start gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br ${b.avatarBg} flex items-center justify-center text-lg shrink-0 border border-white/15">
+            ${b.avatar}
+          </div>
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-white truncate">${escapeHTML(b.label)}</div>
+            <div class="text-[11px] text-slate-400 truncate">${escapeHTML(b.defaultName)}</div>
+          </div>
+        </button>
+      `).join('');
+
+      // 5. Buyer Mood Chips
+      document.getElementById('adm-mood-chips').innerHTML = ADMIN_CATALOG.buyerMoods.map(m => `
+        <button type="button" onclick="selectAdminMood('${escapeAttr(m)}')" data-val="${escapeAttr(m)}"
+          class="select-chip adm-mood-chip px-3 py-1.5 rounded-full bg-kavana-bg border border-kavana-border text-xs text-slate-300 hover:border-purple-500/40">
+          ${escapeHTML(m)}
+        </button>
+      `).join('');
+
+      // 6. Surface Objections Multi-Select Chips
+      document.getElementById('adm-objection-chips').innerHTML = ADMIN_CATALOG.objections.map(obj => `
+        <button type="button" onclick="toggleAdminObjection('${escapeAttr(obj)}')" data-val="${escapeAttr(obj)}"
+          class="select-chip adm-obj-chip px-3 py-2 rounded-xl bg-kavana-bg border border-kavana-border text-xs text-left text-slate-300 hover:border-amber-500/40">
+          "${escapeHTML(obj)}"
+        </button>
+      `).join('');
+
+      // 7. Hidden Pain Point Multi-Select Chips
+      document.getElementById('adm-pain-chips').innerHTML = ADMIN_CATALOG.hiddenPainPoints.map(pain => `
+        <button type="button" onclick="toggleAdminPain('${escapeAttr(pain)}')" data-val="${escapeAttr(pain)}"
+          class="select-chip adm-pain-chip px-3 py-2 rounded-xl bg-kavana-bg border border-kavana-border text-xs text-left text-slate-300 hover:border-purple-500/40">
+          🔑 ${escapeHTML(pain)}
+        </button>
+      `).join('');
+
+      // 8. Seller Character Cards (6 Roles)
+      document.getElementById('adm-seller-cards').innerHTML = ADMIN_CATALOG.sellerPersonas.map(s => `
+        <button type="button" onclick="selectAdminSeller('${s.id}')" data-val="${s.id}"
+          class="select-chip adm-seller-card p-3 rounded-2xl bg-kavana-bg border border-kavana-border text-left hover:border-emerald-500/40 flex items-start gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-lg shrink-0">
+            ${s.avatar}
+          </div>
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-white truncate">${escapeHTML(s.label)}</div>
+            <div class="text-[10px] text-slate-400 line-clamp-2 mt-0.5">${escapeHTML(s.mandate)}</div>
+          </div>
+        </button>
+      `).join('');
+
+      // 9. Mandatory Requirements Multi-Select Chips
+      document.getElementById('adm-requirement-chips').innerHTML = ADMIN_CATALOG.mandatoryRequirements.map(req => `
+        <button type="button" onclick="toggleAdminRequirement('${escapeAttr(req)}')" data-val="${escapeAttr(req)}"
+          class="select-chip adm-req-chip px-3 py-2 rounded-xl bg-kavana-bg border border-kavana-border text-xs text-left text-slate-300 hover:border-emerald-500/40 flex items-center gap-2">
+          <span class="req-check w-4 h-4 rounded flex items-center justify-center border border-slate-600 text-[10px] shrink-0">✓</span>
+          <span>${escapeHTML(req)}</span>
+        </button>
+      `).join('');
+
+      resetAdminBuilder();
+    }
+
+    function resetAdminBuilder() {
+      editingScenarioId = null;
+      document.getElementById('admin-editing-badge').classList.add('hidden');
+      document.getElementById('save-btn-label').textContent = 'Publish to User Arena';
+
+      document.getElementById('adm-scenario-name').value = 'Sky Villa Executive Close';
+      document.getElementById('adm-deal-product').value = '4BHK Sky Villa (₹2.4 Cr)';
+      document.getElementById('adm-custom-objection').value = '';
+      document.getElementById('adm-custom-pain').value = '';
+
+      selectAdminIndustry('Real Estate');
+      selectAdminStage('Live Site Visit / Demo');
+      selectAdminDifficulty('Challenger');
+      selectAdminBuyer('analytical-engineer');
+      selectAdminMood('Skeptical & Guarded');
+      selectAdminSeller('consultative-closer');
+
+      adminDraft.objections = [ADMIN_CATALOG.objections[0]];
+      adminDraft.pains = [ADMIN_CATALOG.hiddenPainPoints[0]];
+      adminDraft.requirements = [
+        ADMIN_CATALOG.mandatoryRequirements[0],
+        ADMIN_CATALOG.mandatoryRequirements[1],
+        ADMIN_CATALOG.mandatoryRequirements[3]
+      ];
+
+      refreshMultiSelectChipsUI();
+      syncAdminPreview();
+    }
+
+    function selectAdminIndustry(val) {
+      adminDraft.industry = val;
+      document.querySelectorAll('.adm-ind-chip').forEach(el => el.classList.toggle('selected', el.dataset.val === val));
+      syncAdminPreview();
+    }
+
+    function selectAdminStage(val) {
+      adminDraft.dealStage = val;
+      document.querySelectorAll('.adm-stage-chip').forEach(el => el.classList.toggle('selected', el.dataset.val === val));
+      syncAdminPreview();
+    }
+
+    function selectAdminDifficulty(level) {
+      adminDraft.difficulty = level;
+      document.querySelectorAll('.adm-diff-chip').forEach(el => el.classList.toggle('selected', el.dataset.val === level));
+      syncAdminPreview();
+    }
+
+    function selectAdminBuyer(buyerId) {
+      adminDraft.buyerArchetypeId = buyerId;
+      const arch = ADMIN_CATALOG.buyerArchetypes.find(b => b.id === buyerId);
+      document.querySelectorAll('.adm-buyer-card').forEach(el => el.classList.toggle('selected', el.dataset.val === buyerId));
+      if (arch) {
+        document.getElementById('adm-buyer-name').value = arch.defaultName;
+        document.getElementById('adm-buyer-role').value = arch.defaultRole;
+      }
+      syncAdminPreview();
+    }
+
+    function selectAdminMood(mood) {
+      adminDraft.mood = mood;
+      document.querySelectorAll('.adm-mood-chip').forEach(el => el.classList.toggle('selected', el.dataset.val === mood));
+      syncAdminPreview();
+    }
+
+    function toggleAdminObjection(obj) {
+      const idx = adminDraft.objections.indexOf(obj);
+      if (idx > -1) {
+        if (adminDraft.objections.length === 1 && !document.getElementById('adm-custom-objection').value.trim()) {
+          showToast('Keep at least 1 objection or enter a custom objection.', 'info');
+          return;
+        }
+        adminDraft.objections.splice(idx, 1);
+      } else {
+        adminDraft.objections.push(obj);
+      }
+      refreshMultiSelectChipsUI();
+      syncAdminPreview();
+    }
+
+    function toggleAdminPain(pain) {
+      const idx = adminDraft.pains.indexOf(pain);
+      if (idx > -1) {
+        if (adminDraft.pains.length === 1 && !document.getElementById('adm-custom-pain').value.trim()) {
+          showToast('Keep at least 1 hidden trigger or enter a custom one.', 'info');
+          return;
+        }
+        adminDraft.pains.splice(idx, 1);
+      } else {
+        adminDraft.pains.push(pain);
+      }
+      refreshMultiSelectChipsUI();
+      syncAdminPreview();
+    }
+
+    function selectAdminSeller(sellerId) {
+      adminDraft.sellerPersonaId = sellerId;
+      document.querySelectorAll('.adm-seller-card').forEach(el => el.classList.toggle('selected', el.dataset.val === sellerId));
+      syncAdminPreview();
+    }
+
+    function toggleAdminRequirement(req) {
+      const idx = adminDraft.requirements.indexOf(req);
+      if (idx > -1) {
+        if (adminDraft.requirements.length === 1) {
+          showToast('Keep at least 1 mandatory requirement selected.', 'info');
+          return;
+        }
+        adminDraft.requirements.splice(idx, 1);
+      } else {
+        adminDraft.requirements.push(req);
+      }
+      refreshMultiSelectChipsUI();
+      syncAdminPreview();
+    }
+
+    function refreshMultiSelectChipsUI() {
+      document.querySelectorAll('.adm-obj-chip').forEach(el => {
+        el.classList.toggle('selected', adminDraft.objections.includes(el.dataset.val));
+      });
+      document.getElementById('adm-obj-count').textContent = `${adminDraft.objections.length} Selected`;
+
+      document.querySelectorAll('.adm-pain-chip').forEach(el => {
+        el.classList.toggle('selected', adminDraft.pains.includes(el.dataset.val));
+      });
+      document.getElementById('adm-pain-count').textContent = `${adminDraft.pains.length} Selected`;
+
+      document.querySelectorAll('.adm-req-chip').forEach(el => {
+        const isSel = adminDraft.requirements.includes(el.dataset.val);
+        el.classList.toggle('selected', isSel);
+        const checkBox = el.querySelector('.req-check');
+        if (isSel) {
+          checkBox.classList.add('bg-emerald-500', 'border-emerald-400', 'text-slate-950', 'font-bold');
+          checkBox.classList.remove('border-slate-600');
+        } else {
+          checkBox.classList.remove('bg-emerald-500', 'border-emerald-400', 'text-slate-950', 'font-bold');
+          checkBox.classList.add('border-slate-600');
+        }
+      });
+      document.getElementById('adm-req-count').textContent = `${adminDraft.requirements.length} Selected`;
+    }
+
+    function getCombinedObjectionsText() {
+      const custom = document.getElementById('adm-custom-objection').value.trim();
+      const list = [...adminDraft.objections];
+      if (custom) list.push(custom);
+      return list.join(' | ') || ADMIN_CATALOG.objections[0];
+    }
+
+    function getCombinedPainsText() {
+      const custom = document.getElementById('adm-custom-pain').value.trim();
+      const list = [...adminDraft.pains];
+      if (custom) list.push(custom);
+      return list.join(' | ') || ADMIN_CATALOG.hiddenPainPoints[0];
+    }
+
+    function syncAdminPreview() {
+      const title = document.getElementById('adm-scenario-name').value.trim() || 'Untitled Sales Scenario';
+      const offer = document.getElementById('adm-deal-product').value.trim() || 'High-Ticket Offer';
+      const buyerName = document.getElementById('adm-buyer-name').value.trim() || 'Prospect';
+
+      const arch = ADMIN_CATALOG.buyerArchetypes.find(b => b.id === adminDraft.buyerArchetypeId) || ADMIN_CATALOG.buyerArchetypes[0];
+      const seller = ADMIN_CATALOG.sellerPersonas.find(s => s.id === adminDraft.sellerPersonaId) || ADMIN_CATALOG.sellerPersonas[0];
+      const diffObj = ADMIN_CATALOG.difficulties.find(d => d.level === adminDraft.difficulty) || ADMIN_CATALOG.difficulties[1];
+
+      document.getElementById('prev-title').textContent = title;
+      document.getElementById('prev-offer').textContent = `${adminDraft.industry} • ${offer}`;
+      document.getElementById('prev-stage-badge').textContent = adminDraft.dealStage;
+      document.getElementById('prev-diff-badge').textContent = diffObj.level;
+      document.getElementById('prev-diff-badge').className = `text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${diffObj.badge}`;
+
+      document.getElementById('prev-buyer-avatar').textContent = arch.avatar;
+      document.getElementById('prev-buyer-name').textContent = buyerName;
+      document.getElementById('prev-buyer-arch').textContent = arch.label;
+
+      document.getElementById('prev-seller-avatar').textContent = seller.avatar;
+      document.getElementById('prev-seller-role').textContent = seller.label;
+      document.getElementById('prev-industry').textContent = adminDraft.industry;
+
+      document.getElementById('prev-objection').textContent = getCombinedObjectionsText();
+      document.getElementById('prev-pain').textContent = getCombinedPainsText();
+
+      document.getElementById('prev-req-list').innerHTML = adminDraft.requirements.map(r => `
+        <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-[11px] text-emerald-200">
+          ✓ ${escapeHTML(r)}
+        </span>
+      `).join('');
+    }
+
+    function saveAdminScenario(launchImmediately = false) {
+      if (!isAdminUnlocked) {
+        showToast('Admin Backend is locked!', 'error');
+        return;
+      }
+
+      const scenarioTitle = document.getElementById('adm-scenario-name').value.trim();
+      const product = document.getElementById('adm-deal-product').value.trim();
+      const buyerName = document.getElementById('adm-buyer-name').value.trim();
+      const buyerRole = document.getElementById('adm-buyer-role').value.trim();
+      const surfaceObjection = getCombinedObjectionsText();
+      const hiddenPainPoint = getCombinedPainsText();
+
+      if (!scenarioTitle || !product || !buyerName) {
+        showToast('Please enter a Scenario Name, Offer, and Buyer Name.', 'error');
+        return;
+      }
+
+      const arch = ADMIN_CATALOG.buyerArchetypes.find(b => b.id === adminDraft.buyerArchetypeId) || ADMIN_CATALOG.buyerArchetypes[0];
+      const seller = ADMIN_CATALOG.sellerPersonas.find(s => s.id === adminDraft.sellerPersonaId) || ADMIN_CATALOG.sellerPersonas[0];
+      const diffObj = ADMIN_CATALOG.difficulties.find(d => d.level === adminDraft.difficulty) || ADMIN_CATALOG.difficulties[1];
+
+      const extractedValue = product.match(/([₹$€£][\d.,]+\s*[a-zA-Z/]*)/)?.[1] || 'High-Ticket';
+      const primaryObj = adminDraft.objections[0] || document.getElementById('adm-custom-objection').value.trim() || surfaceObjection;
+
+      const scenarioObj = {
+        id: editingScenarioId || ('adm-' + Date.now()),
+        scenarioTitle,
+        name: buyerName,
+        role: buyerRole || arch.defaultRole,
+        sellerRole: seller.label,
+        sellerMandate: seller.mandate,
+        industry: adminDraft.industry,
+        dealStage: adminDraft.dealStage,
+        dealValue: extractedValue,
+        difficulty: diffObj.level,
+        avatar: arch.avatar,
+        avatarBg: arch.avatarBg,
+        product,
+        sceneContext: `[${adminDraft.dealStage}] ${adminDraft.industry} session. ${buyerName} (${arch.label}) is ${adminDraft.mood.toLowerCase()}. You are staged as ${seller.label}.`,
+        surfaceObjection,
+        hiddenPainPoint,
+        personality: `${arch.personality} Current mood: ${adminDraft.mood}.`,
+        mandatoryRequirements: [...adminDraft.requirements],
+        openingLine: `Hello. Regarding ${product}—let’s get straight to the point: ${primaryObj}`,
+        initialMeters: { ...diffObj.meters },
+        tactics: [
+          `Apply ${seller.label} discovery questioning`,
+          `Address "${primaryObj.slice(0, 38)}..." calmly`,
+          `Probe for hidden family or business impact`
+        ]
+      };
+
+      if (editingScenarioId) {
+        const idx = SCENARIOS.findIndex(s => s.id === editingScenarioId);
+        if (idx > -1) SCENARIOS[idx] = scenarioObj;
+        showToast(`Updated "${scenarioTitle}" in User Arena!`, 'success');
+      } else {
+        SCENARIOS.unshift(scenarioObj);
+        showToast(`Published "${scenarioTitle}" to User Arena!`, 'success');
+      }
+
+      saveScenariosToStorage();
+      renderSectorFilterPills();
+      applyLobbyFilters();
+      renderManagedScenarioList();
+
+      if (launchImmediately) {
+        startScenario(scenarioObj.id);
+      } else {
+        resetAdminBuilder();
+      }
+    }
+
+    function renderManagedScenarioList() {
+      const container = document.getElementById('admin-managed-list');
+      updateScenarioCounters();
+
+      container.innerHTML = SCENARIOS.map(s => `
+        <div class="p-3 rounded-2xl bg-kavana-bg/90 border border-kavana-border flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="text-lg shrink-0">${s.avatar}</span>
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-white truncate">${escapeHTML(s.scenarioTitle || s.product)}</div>
+              <div class="text-[10px] text-slate-400 truncate">${escapeHTML(s.industry)} • ${escapeHTML(s.name)} • ${escapeHTML(s.difficulty)}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="editScenarioInAdmin('${s.id}')" title="Edit Scenario" class="p-1.5 rounded-lg bg-kavana-card hover:bg-purple-500/20 text-purple-300 border border-kavana-border">
+              <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+            </button>
+            <button type="button" onclick="cloneScenarioInAdmin('${s.id}')" title="Clone Scenario" class="p-1.5 rounded-lg bg-kavana-card hover:bg-emerald-500/20 text-emerald-300 border border-kavana-border">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            </button>
+            <button type="button" onclick="deleteScenarioInAdmin('${s.id}')" title="Delete Scenario" class="p-1.5 rounded-lg bg-kavana-card hover:bg-rose-500/20 text-rose-400 border border-kavana-border">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function editScenarioInAdmin(id) {
+      const found = SCENARIOS.find(s => s.id === id);
+      if (!found) return;
+
+      editingScenarioId = found.id;
+      document.getElementById('admin-editing-badge').classList.remove('hidden');
+      document.getElementById('save-btn-label').textContent = 'Update Scenario';
+
+      document.getElementById('adm-scenario-name').value = found.scenarioTitle || found.product;
+      document.getElementById('adm-deal-product').value = found.product;
+      document.getElementById('adm-buyer-name').value = found.name;
+      document.getElementById('adm-buyer-role').value = found.role;
+      document.getElementById('adm-custom-objection').value = found.surfaceObjection;
+      document.getElementById('adm-custom-pain').value = found.hiddenPainPoint;
+
+      selectAdminIndustry(found.industry || 'Real Estate');
+      selectAdminStage(found.dealStage || 'Live Site Visit / Demo');
+      selectAdminDifficulty(found.difficulty || 'Challenger');
+
+      const matchedSeller = ADMIN_CATALOG.sellerPersonas.find(sp => sp.label === found.sellerRole);
+      if (matchedSeller) selectAdminSeller(matchedSeller.id);
+
+      if (Array.isArray(found.mandatoryRequirements) && found.mandatoryRequirements.length > 0) {
+        adminDraft.requirements = [...found.mandatoryRequirements];
+      }
+
+      refreshMultiSelectChipsUI();
+      syncAdminPreview();
+      showToast(`Loaded "${found.scenarioTitle || found.name}" for editing.`, 'info');
+    }
+
+    function cloneScenarioInAdmin(id) {
+      const found = SCENARIOS.find(s => s.id === id);
+      if (!found) return;
+
+      const copy = JSON.parse(JSON.stringify(found));
+      copy.id = 'adm-' + Date.now();
+      copy.scenarioTitle = `${found.scenarioTitle || found.product} (Copy)`;
+      SCENARIOS.unshift(copy);
+      saveScenariosToStorage();
+      renderSectorFilterPills();
+      applyLobbyFilters();
+      renderManagedScenarioList();
+      showToast(`Cloned "${copy.scenarioTitle}"!`, 'success');
+    }
+
+    function deleteScenarioInAdmin(id) {
+      if (SCENARIOS.length <= 1) {
+        showToast('At least one active scenario must remain in the User Arena.', 'error');
+        return;
+      }
+      SCENARIOS = SCENARIOS.filter(s => s.id !== id);
+      saveScenariosToStorage();
+      renderSectorFilterPills();
+      applyLobbyFilters();
+      renderManagedScenarioList();
+      if (editingScenarioId === id) resetAdminBuilder();
+      showToast('Scenario removed from User Arena.', 'info');
+    }
+
+    function restoreDefaultScenarios() {
+      SCENARIOS = JSON.parse(JSON.stringify(DEFAULT_SCENARIOS));
+      saveScenariosToStorage();
+      renderScenarios('all');
+      renderManagedScenarioList();
+      resetAdminBuilder();
+      showToast('Default AI Sales Master scenarios restored.', 'success');
+    }
+
+    // =========================================================================
+    // GITHUB REPO SYNC ENGINE (ADMIN BACKEND REST API INTEGRATION)
+    // =========================================================================
+    function toggleGitHubSyncPanel() {
+      const panel = document.getElementById('github-sync-panel');
+      panel.classList.toggle('hidden');
+    }
+
+    function loadGitHubConfig() {
+      try {
+        const cfg = JSON.parse(localStorage.getItem(GH_CONFIG_KEY) || '{}');
+        if (cfg.owner) document.getElementById('gh-owner').value = cfg.owner;
+        if (cfg.repo) document.getElementById('gh-repo').value = cfg.repo;
+        if (cfg.branch) document.getElementById('gh-branch').value = cfg.branch;
+        if (cfg.filepath) document.getElementById('gh-filepath').value = cfg.filepath;
+
+        const sessionToken = sessionStorage.getItem(GH_TOKEN_SESSION_KEY);
+        if (sessionToken) {
+          document.getElementById('gh-token').value = sessionToken;
+        }
+      } catch (e) {}
+    }
+
+    function saveGitHubConfig() {
+      try {
+        const cfg = {
+          owner: document.getElementById('gh-owner').value.trim(),
+          repo: document.getElementById('gh-repo').value.trim(),
+          branch: document.getElementById('gh-branch').value.trim() || 'main',
+          filepath: document.getElementById('gh-filepath').value.trim() || 'data/scenarios.json'
+        };
+        localStorage.setItem(GH_CONFIG_KEY, JSON.stringify(cfg));
+      } catch (e) {}
+    }
+
+    function saveGitHubTokenSession() {
+      try {
+        const token = document.getElementById('gh-token').value.trim();
+        if (token) {
+          sessionStorage.setItem(GH_TOKEN_SESSION_KEY, token);
+        } else {
+          sessionStorage.removeItem(GH_TOKEN_SESSION_KEY);
+        }
+      } catch (e) {}
+    }
+
+    function clearGitHubToken() {
+      document.getElementById('gh-token').value = '';
+      sessionStorage.removeItem(GH_TOKEN_SESSION_KEY);
+      setGitHubStatusBadge('Token Cleared', 'bg-slate-800 text-slate-300 border-slate-700');
+      appendGitHubLog('Session PAT token cleared from browser memory.', 'info');
+      showToast('GitHub token cleared from session.', 'info');
+    }
+
+    function getGitHubParams() {
+      const owner = document.getElementById('gh-owner').value.trim();
+      const repo = document.getElementById('gh-repo').value.trim();
+      const branch = document.getElementById('gh-branch').value.trim() || 'main';
+      const filepath = document.getElementById('gh-filepath').value.trim().replace(/^\/+/, '') || 'data/scenarios.json';
+      const token = document.getElementById('gh-token').value.trim();
+      const commitMsg = document.getElementById('gh-commit-msg').value.trim() || 'chore: update AI Sales Master data';
+
+      if (!owner || !repo || !token) {
+        showToast('Enter GitHub Owner, Repository Name, and Personal Access Token.', 'error');
+        appendGitHubLog('Missing required fields: Owner, Repository Name, or PAT.', 'error');
+        return null;
+      }
+      return { owner, repo, branch, filepath, token, commitMsg };
+    }
+
+    function buildGitHubHeaders(token) {
+      return {
+        'Authorization': `Bearer ${token}`,
+        'Accept': 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28',
+        'Content-Type': 'application/json'
+      };
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let binString = '';
+      for (let i = 0; i < bytes.length; i++) {
+        binString += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binString);
+    }
+
+    function base64ToUtf8(base64) {
+      const cleaned = base64.replace(/\s/g, '');
+      const binString = atob(cleaned);
+      const bytes = new Uint8Array(binString.length);
+      for (let i = 0; i < binString.length; i++) {
+        bytes[i] = binString.charCodeAt(i);
+      }
+      return new TextDecoder().decode(bytes);
+    }
+
+    function setGitHubStatusBadge(text, classes) {
+      const badge = document.getElementById('gh-conn-badge');
+      badge.textContent = text;
+      badge.className = `text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${classes}`;
+    }
+
+    function appendGitHubLog(message, type = 'info', linkUrl = null, linkLabel = null) {
+      const logBox = document.getElementById('gh-sync-log');
+      const entry = document.createElement('div');
+      const colorMap = {
+        success: 'text-emerald-400',
+        error: 'text-rose-400',
+        warn: 'text-amber-300',
+        info: 'text-slate-300'
+      };
+      entry.className = `${colorMap[type] || 'text-slate-300'} leading-relaxed`;
+      const time = getTimeString();
+      entry.innerHTML = `<span class="text-slate-500">[${time}]</span> ${escapeHTML(message)}` +
+        (linkUrl ? ` <a href="${escapeAttr(linkUrl)}" target="_blank" rel="noopener noreferrer" class="underline text-purple-300 hover:text-purple-200 font-semibold">${escapeHTML(linkLabel || 'View on GitHub ↗')}</a>` : '');
+      logBox.appendChild(entry);
+      logBox.scrollTop = logBox.scrollHeight;
+    }
+
+    function clearGitHubLog() {
+      document.getElementById('gh-sync-log').innerHTML = '<div class="text-slate-500">[Cleared] Ready for GitHub API operations.</div>';
+    }
+
+    function explainGitHubHttpError(status, errText) {
+      if (status === 401) return 'HTTP 401 Unauthorized: Invalid or expired GitHub PAT.';
+      if (status === 403) return 'HTTP 403 Forbidden: Token lacks Contents Read/Write scope or rate limit hit.';
+      if (status === 404) return 'HTTP 404 Not Found: Repo, branch, or file path does not exist.';
+      if (status === 422) return 'HTTP 422 Unprocessable: Validation error (check branch name or SHA conflict).';
+      return `HTTP ${status}: ${errText || 'GitHub API request failed'}`;
+    }
+
+    async function ghTestConnection() {
+      const params = getGitHubParams();
+      if (!params) return;
+
+      document.getElementById('gh-create-repo-banner').classList.add('hidden');
+      appendGitHubLog(`Testing connection to github.com/${params.owner}/${params.repo}...`, 'info');
+
+      try {
+        const res = await fetch(`https://api.github.com/repos/${encodeURIComponent(params.owner)}/${encodeURIComponent(params.repo)}`, {
+          headers: buildGitHubHeaders(params.token)
+        });
+
+        if (res.status === 404) {
+          setGitHubStatusBadge('404 Repo Missing', 'bg-amber-500/20 text-amber-300 border-amber-500/40');
+          document.getElementById('gh-create-repo-banner').classList.remove('hidden');
+          appendGitHubLog(`Repo "${params.owner}/${params.repo}" not found (404). Click "Create Private Repo Now" to initialize it.`, 'warn');
+          return;
+        }
+
+        if (!res.ok) {
+          const msg = explainGitHubHttpError(res.status, await res.text());
+          setGitHubStatusBadge(`Error ${res.status}`, 'bg-rose-500/20 text-rose-300 border-rose-500/40');
+          appendGitHubLog(msg, 'error');
+          showToast(msg, 'error');
+          return;
+        }
+
+        const repoData = await res.json();
+        const canPush = repoData.permissions?.push ?? true;
+        setGitHubStatusBadge(canPush ? 'Connected • Write OK' : 'Connected • Read Only', canPush ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'bg-amber-500/20 text-amber-300 border-amber-500/40');
+        appendGitHubLog(`Verified "${repoData.full_name}" (default branch: ${repoData.default_branch}).`, 'success', repoData.html_url, 'Open Repo ↗');
+        showToast(`Connected to ${repoData.full_name}!`, 'success');
+      } catch (err) {
+        appendGitHubLog(`Network error: ${err.message}`, 'error');
+        showToast('Network error contacting GitHub API.', 'error');
+      }
+    }
+
+    async function ghCreatePrivateRepo() {
+      const params = getGitHubParams();
+      if (!params) return;
+
+      appendGitHubLog(`Creating private repository "${params.repo}"...`, 'info');
+      try {
+        const res = await fetch('https://api.github.com/user/repos', {
+          method: 'POST',
+          headers: buildGitHubHeaders(params.token),
+          body: JSON.stringify({
+            name: params.repo,
+            description: 'AI Sales Master - Roleplay Simulator & Scenario Repository',
+            private: true,
+            auto_init: true
+          })
+        });
+
+        if (!res.ok) {
+          const msg = explainGitHubHttpError(res.status, await res.text());
+          appendGitHubLog(msg, 'error');
+          showToast(msg, 'error');
+          return;
+        }
+
+        const created = await res.json();
+        document.getElementById('gh-create-repo-banner').classList.add('hidden');
+        setGitHubStatusBadge('Repo Created • Ready', 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40');
+        appendGitHubLog(`Created private repo "${created.full_name}"!`, 'success', created.html_url, 'Open Repo ↗');
+        showToast(`Created private repo ${created.full_name}!`, 'success');
+      } catch (err) {
+        appendGitHubLog(`Create repo failed: ${err.message}`, 'error');
+      }
+    }
+
+    async function ghUpsertFile(params, targetPath, rawStringContent, customMessage) {
+      const encodedPath = targetPath.split('/').map(encodeURIComponent).join('/');
+      const baseUrl = `https://api.github.com/repos/${encodeURIComponent(params.owner)}/${encodeURIComponent(params.repo)}/contents/${encodedPath}`;
+      const headers = buildGitHubHeaders(params.token);
+
+      // Step 1: Check existing file SHA on target branch
+      let existingSha = undefined;
+      const getRes = await fetch(`${baseUrl}?ref=${encodeURIComponent(params.branch)}`, { headers });
+      if (getRes.ok) {
+        const existingData = await getRes.json();
+        existingSha = existingData.sha;
+      }
+
+      // Step 2: PUT base64 encoded UTF-8 payload
+      const putRes = await fetch(baseUrl, {
+        method: 'PUT',
+        headers,
+        body: JSON.stringify({
+          message: customMessage || params.commitMsg,
+          content: utf8ToBase64(rawStringContent),
+          branch: params.branch,
+          ...(existingSha ? { sha: existingSha } : {})
+        })
+      });
+
+      if (!putRes.ok) {
+        throw new Error(explainGitHubHttpError(putRes.status, await putRes.text()));
+      }
+
+      return await putRes.json();
+    }
+
+    async function ghPushScenarios() {
+      const params = getGitHubParams();
+      if (!params) return;
+
+      appendGitHubLog(`Pushing ${SCENARIOS.length} scenarios to ${params.owner}/${params.repo}/${params.filepath} (${params.branch})...`, 'info');
+
+      try {
+        const payloadObj = {
+          app: 'AI Sales Master',
+          exportedAt: new Date().toISOString(),
+          totalScenarios: SCENARIOS.length,
+          scenarios: SCENARIOS
+        };
+        const result = await ghUpsertFile(params, params.filepath, JSON.stringify(payloadObj, null, 2), params.commitMsg);
+        const commitSha = result.commit?.sha?.slice(0, 7) || 'committed';
+        const commitUrl = result.commit?.html_url || null;
+
+        setGitHubStatusBadge(`Synced • ${commitSha}`, 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40');
+        appendGitHubLog(`Pushed ${SCENARIOS.length} scenarios to "${params.filepath}" (commit ${commitSha}).`, 'success', commitUrl, `Commit ${commitSha} ↗`);
+        showToast(`Pushed ${SCENARIOS.length} scenarios to GitHub!`, 'success');
+      } catch (err) {
+        setGitHubStatusBadge('Sync Failed', 'bg-rose-500/20 text-rose-300 border-rose-500/40');
+        appendGitHubLog(err.message, 'error');
+        showToast('Failed to push scenarios to GitHub.', 'error');
+      }
+    }
+
+    async function ghPullScenarios() {
+      const params = getGitHubParams();
+      if (!params) return;
+
+      appendGitHubLog(`Pulling scenarios from ${params.owner}/${params.repo}/${params.filepath} (${params.branch})...`, 'info');
+
+      try {
+        const encodedPath = params.filepath.split('/').map(encodeURIComponent).join('/');
+        const url = `https://api.github.com/repos/${encodeURIComponent(params.owner)}/${encodeURIComponent(params.repo)}/contents/${encodedPath}?ref=${encodeURIComponent(params.branch)}`;
+        const res = await fetch(url, { headers: buildGitHubHeaders(params.token) });
+
+        if (!res.ok) {
+          const msg = explainGitHubHttpError(res.status, await res.text());
+          appendGitHubLog(msg, 'error');
+          showToast(msg, 'error');
+          return;
+        }
+
+        const fileData = await res.json();
+        const decodedText = base64ToUtf8(fileData.content || '');
+        const parsed = JSON.parse(decodedText);
+        const incoming = Array.isArray(parsed) ? parsed : parsed.scenarios;
+
+        if (!Array.isArray(incoming) || incoming.length === 0) {
+          throw new Error('JSON file did not contain a valid non-empty scenarios array.');
+        }
+
+        SCENARIOS = incoming;
+        saveScenariosToStorage();
+        renderScenarios('all');
+        renderManagedScenarioList();
+
+        setGitHubStatusBadge(`Pulled • ${SCENARIOS.length} Scenes`, 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40');
+        appendGitHubLog(`Loaded ${SCENARIOS.length} scenarios from GitHub into User Arena!`, 'success', fileData.html_url, 'View File ↗');
+        showToast(`Pulled ${SCENARIOS.length} scenarios from GitHub!`, 'success');
+      } catch (err) {
+        appendGitHubLog(`Pull failed: ${err.message}`, 'error');
+        showToast('Could not parse scenarios from GitHub.', 'error');
+      }
+    }
+
+    async function ghPushFullAppHtml() {
+      const params = getGitHubParams();
+      if (!params) return;
+
+      appendGitHubLog(`Deploying full standalone AI Sales Master app to ${params.owner}/${params.repo}/www/index.html...`, 'info');
+
+      try {
+        const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const result = await ghUpsertFile(params, 'www/index.html', fullHtml, 'deploy(app): push AI Sales Master standalone www/index.html');
+        const commitSha = result.commit?.sha?.slice(0, 7) || 'deployed';
+        const commitUrl = result.commit?.html_url || null;
+
+        setGitHubStatusBadge(`App Deployed • ${commitSha}`, 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40');
+        appendGitHubLog(`Deployed standalone app to "www/index.html" (commit ${commitSha}). Ready for Capacitor APK build!`, 'success', commitUrl, `Commit ${commitSha} ↗`);
+        showToast('Deployed www/index.html to GitHub!', 'success');
+      } catch (err) {
+        appendGitHubLog(`Deploy failed: ${err.message}`, 'error');
+        showToast('Failed to deploy www/index.html.', 'error');
+      }
+    }
+
+    function downloadScenariosJSON() {
+      const payload = {
+        app: 'AI Sales Master',
+        exportedAt: new Date().toISOString(),
+        scenarios: SCENARIOS
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ai-sales-master-scenarios.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Exported ai-sales-master-scenarios.json', 'success');
+    }
+
+    // =========================================================================
+    // LOBBY SCENARIO RENDERING
+    // =========================================================================
+    // ROLEPLAY ENGINE INITIALIZATION & STATE
+    // =========================================================================
+    function startScenario(scenarioId) {
+      const found = SCENARIOS.find(s => s.id === scenarioId);
+      if (!found) return;
+
+      currentScenario = found;
+      meters = { ...found.initialMeters };
+      conversationHistory = [];
+
+      // Populate UI Header & Briefing
+      document.getElementById('rp-avatar').textContent = found.avatar;
+      document.getElementById('rp-avatar').className = `w-14 h-14 rounded-2xl bg-gradient-to-br ${found.avatarBg} flex items-center justify-center text-2xl font-bold shadow-lg shrink-0 border border-white/15`;
+      document.getElementById('rp-name').textContent = found.name;
+      document.getElementById('rp-difficulty').textContent = found.difficulty;
+      document.getElementById('rp-deal-value').textContent = found.dealValue;
+      document.getElementById('rp-role').textContent = found.role;
+      document.getElementById('rp-seller-badge').textContent = `Your Seller Persona: ${found.sellerRole || 'Consultative Closer'}`;
+      document.getElementById('rp-scenario-title-tag').textContent = (found.scenarioTitle || 'SCENE').toUpperCase();
+      document.getElementById('rp-scene-context').textContent = found.sceneContext;
+
+      document.getElementById('brief-product').textContent = found.product;
+      document.getElementById('brief-seller-role').textContent = `Seller Role: ${found.sellerRole || 'Consultative Closer'}`;
+      document.getElementById('brief-objection').textContent = found.surfaceObjection;
+
+      const reqList = document.getElementById('brief-requirements');
+      reqList.innerHTML = (found.mandatoryRequirements || []).map(r => `<li>${escapeHTML(r)}</li>`).join('');
+
+      document.getElementById('buyer-intel-drawer').classList.add('hidden');
+      document.getElementById('intel-toggle-text').textContent = 'Peek Brief & Requirements';
+
+      updateMetersUI();
+      renderTacticalPrompts(found.tactics);
+
+      // Clear & Seed Chat Feed
+      const chatFeed = document.getElementById('chat-feed');
+      chatFeed.innerHTML = `
+        <div class="text-center my-2">
+          <span class="inline-block px-3.5 py-1.5 rounded-full bg-kavana-bg/90 border border-kavana-border text-[11px] text-slate-400">
+            🎬 <strong class="text-slate-200">${escapeHTML(found.scenarioTitle || 'Scene Start')}:</strong> ${escapeHTML(found.sceneContext)}
+          </span>
+        </div>
+      `;
+
+      // Add AI Buyer's Opening Line
+      const initialTurn = {
+        role: 'ai',
+        text: found.openingLine,
+        mood: 'Guarded & Evaluating',
+        meters: { ...meters },
+        timestamp: getTimeString()
+      };
+      conversationHistory.push(initialTurn);
+      appendMessageToFeed(initialTurn);
+      updateRewindButtonState();
+
+      switchView('roleplay');
+      speakText(found.openingLine);
+    }
+
+    function replayCurrentScenario() {
+      if (currentScenario) {
+        startScenario(currentScenario.id);
+        showToast('Scene reset! Try applying your coaching insights.', 'info');
+      }
+    }
+
+    function toggleIntelHint() {
+      const drawer = document.getElementById('buyer-intel-drawer');
+      const label = document.getElementById('intel-toggle-text');
+      const isHidden = drawer.classList.contains('hidden');
+      if (isHidden) {
+        drawer.classList.remove('hidden');
+        label.textContent = 'Hide Brief';
+      } else {
+        drawer.classList.add('hidden');
+        label.textContent = 'Peek Brief & Requirements';
+      }
+    }
+
+    function renderTacticalPrompts(tactics) {
+      const container = document.getElementById('quick-prompts-list');
+      container.innerHTML = '';
+      (tactics || []).forEach(tactic => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = "px-3 py-1.5 rounded-full bg-kavana-card hover:bg-purple-500/20 border border-kavana-border hover:border-purple-500/40 text-xs text-slate-300 hover:text-white transition whitespace-nowrap";
+        btn.textContent = tactic;
+        btn.onclick = () => {
+          const input = document.getElementById('user-input');
+          input.value = `Let me ask you this—regarding ${tactic.toLowerCase()}, how is that impacting your plans right now?`;
+          input.focus();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function updateMetersUI() {
+      document.getElementById('meter-trust-val').textContent = `${meters.trust}%`;
+      document.getElementById('meter-trust-bar').style.width = `${meters.trust}%`;
+
+      document.getElementById('meter-intent-val').textContent = `${meters.intent}%`;
+      document.getElementById('meter-intent-bar').style.width = `${meters.intent}%`;
+
+      document.getElementById('meter-guard-val').textContent = `${meters.guard}%`;
+      document.getElementById('meter-guard-bar').style.width = `${meters.guard}%`;
+    }
+
+    function updateRewindButtonState() {
+      const btn = document.getElementById('rewind-btn');
+      const hasUserTurn = conversationHistory.some(m => m.role === 'user');
+      btn.disabled = !hasUserTurn || isGenerating;
+    }
+
+    // Scene Rewind Mechanic
+    function rewindLastTurn() {
+      if (isGenerating) return;
+      if (conversationHistory.length >= 3) {
+        if (conversationHistory[conversationHistory.length - 1].role === 'ai') {
+          conversationHistory.pop();
+        }
+        if (conversationHistory[conversationHistory.length - 1].role === 'user') {
+          const lastUserMsg = conversationHistory.pop();
+          document.getElementById('user-input').value = lastUserMsg.text;
+        }
+        const prevAiTurn = conversationHistory[conversationHistory.length - 1];
+        if (prevAiTurn && prevAiTurn.meters) {
+          meters = { ...prevAiTurn.meters };
+          updateMetersUI();
+        }
+        reRenderChatFeed();
+        updateRewindButtonState();
+        showToast('Rewound last turn! Edit your pitch and try a different angle.', 'info');
+      }
+    }
+
+    function reRenderChatFeed() {
+      const chatFeed = document.getElementById('chat-feed');
+      chatFeed.innerHTML = `
+        <div class="text-center my-2">
+          <span class="inline-block px-3.5 py-1.5 rounded-full bg-kavana-bg/90 border border-kavana-border text-[11px] text-slate-400">
+            🎬 <strong class="text-slate-200">${escapeHTML(currentScenario.scenarioTitle || 'Scene Start')}:</strong> ${escapeHTML(currentScenario.sceneContext)}
+          </span>
+        </div>
+      `;
+      conversationHistory.forEach(msg => appendMessageToFeed(msg));
+    }
+
+    function appendMessageToFeed(msg) {
+      const chatFeed = document.getElementById('chat-feed');
+      const wrapper = document.createElement('div');
+
+      if (msg.role === 'user') {
+        wrapper.className = "flex justify-end";
+        wrapper.innerHTML = `
+          <div class="max-w-[82%] sm:max-w-[72%] space-y-1">
+            <div class="flex items-center justify-end gap-2 text-[11px] text-slate-400">
+              <span>You (${escapeHTML(currentScenario.sellerRole || 'Salesperson')})</span>
+              <span>•</span>
+              <span>${msg.timestamp}</span>
+            </div>
+            <div class="px-4 py-3 rounded-2xl rounded-tr-sm bg-gradient-to-r from-kavana-accent to-purple-600 text-white text-sm leading-relaxed shadow-md">
+              ${escapeHTML(msg.text)}
+            </div>
+          </div>
+        `;
+      } else {
+        wrapper.className = "flex items-start gap-3";
+        wrapper.innerHTML = `
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br ${currentScenario.avatarBg} flex items-center justify-center text-base shrink-0 mt-5 border border-white/15">
+            ${currentScenario.avatar}
+          </div>
+          <div class="max-w-[82%] sm:max-w-[75%] space-y-1">
+            <div class="flex flex-wrap items-center gap-2 text-[11px]">
+              <span class="font-semibold text-slate-200">${escapeHTML(currentScenario.name)}</span>
+              ${msg.mood ? `<span class="px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-purple-300 text-[10px]">${escapeHTML(msg.mood)}</span>` : ''}
+              <span class="text-slate-500">${msg.timestamp}</span>
+            </div>
+            <div class="px-4 py-3 rounded-2xl rounded-tl-sm bg-kavana-card border border-kavana-border text-slate-100 text-sm leading-relaxed shadow-md">
+              ${escapeHTML(msg.text)}
+            </div>
+          </div>
+        `;
+      }
+
+      chatFeed.appendChild(wrapper);
+      chatFeed.scrollTop = chatFeed.scrollHeight;
+    }
+
+    function showTypingIndicator() {
+      const chatFeed = document.getElementById('chat-feed');
+      const el = document.createElement('div');
+      el.id = 'ai-typing-indicator';
+      el.className = "flex items-start gap-3";
+      el.innerHTML = `
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br ${currentScenario.avatarBg} flex items-center justify-center text-base shrink-0 border border-white/15">
+          ${currentScenario.avatar}
+        </div>
+        <div class="px-4 py-3.5 rounded-2xl rounded-tl-sm bg-kavana-card border border-kavana-border flex items-center gap-1.5">
+          <span class="typing-dot w-2 h-2 rounded-full bg-purple-400"></span>
+          <span class="typing-dot w-2 h-2 rounded-full bg-purple-400"></span>
+          <span class="typing-dot w-2 h-2 rounded-full bg-purple-400"></span>
+        </div>
+      `;
+      chatFeed.appendChild(el);
+      chatFeed.scrollTop = chatFeed.scrollHeight;
+    }
+
+    function removeTypingIndicator() {
+      const el = document.getElementById('ai-typing-indicator');
+      if (el) el.remove();
+    }
+
+    // =========================================================================
+    // SENDING MESSAGES & REAL-TIME GEMINI AI BUYER RESPONSE
+    // =========================================================================
+    function handleInputKeydown(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        handleSendMessage(e);
+      }
+    }
+
+    async function handleSendMessage(e) {
+      e.preventDefault();
+      if (isGenerating) return;
+
+      const input = document.getElementById('user-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      if (isListening) stopVoiceRecognition();
+
+      input.value = '';
+      isGenerating = true;
+      updateRewindButtonState();
+
+      const userTurn = {
+        role: 'user',
+        text,
+        timestamp: getTimeString()
+      };
+      conversationHistory.push(userTurn);
+      appendMessageToFeed(userTurn);
+      showTypingIndicator();
+
+      try {
+        const aiResponse = await generateBuyerReply();
+        removeTypingIndicator();
+
+        meters.trust = clamp(aiResponse.trust, 0, 100);
+        meters.intent = clamp(aiResponse.intent, 0, 100);
+        meters.guard = clamp(aiResponse.guard, 0, 100);
+        updateMetersUI();
+
+        if (aiResponse.suggestedTactics && aiResponse.suggestedTactics.length > 0) {
+          renderTacticalPrompts(aiResponse.suggestedTactics);
+        }
+
+        const aiTurn = {
+          role: 'ai',
+          text: aiResponse.reply,
+          mood: aiResponse.mood,
+          meters: { ...meters },
+          timestamp: getTimeString()
+        };
+        conversationHistory.push(aiTurn);
+        appendMessageToFeed(aiTurn);
+        speakText(aiResponse.reply);
+
+        if (aiResponse.dealStatus === 'CLOSED_WON' || meters.intent >= 95) {
+          showToast('🎉 Buyer is ready to sign! Generating your Deal Closing Report...', 'success');
+          setTimeout(() => endCallAndEvaluate(), 2200);
+        } else if (aiResponse.dealStatus === 'CLOSED_LOST' || meters.trust <= 5) {
+          showToast('Buyer ended the meeting. Reviewing what went wrong...', 'error');
+          setTimeout(() => endCallAndEvaluate(), 2200);
+        }
+
+      } catch (err) {
+        removeTypingIndicator();
+        showToast('Connection hiccup with AI Buyer. Please try sending again.', 'error');
+      } finally {
+        isGenerating = false;
+        updateRewindButtonState();
+      }
+    }
+
+    async function generateBuyerReply() {
+      const systemInstruction = `You are roleplaying as ${currentScenario.name}, ${currentScenario.role}.
+Scenario Name: ${currentScenario.scenarioTitle || currentScenario.product}
+You are in a live, realistic sales conversation where the user (acting as ${currentScenario.sellerRole || 'Salesperson'}) is pitching you: ${currentScenario.product} (${currentScenario.dealValue}).
+Scene context: ${currentScenario.sceneContext}
+Your personality: ${currentScenario.personality}
+Your initial surface objection: ${currentScenario.surfaceObjection}
+Your SECRET hidden pain point (DO NOT reveal this immediately! Only reveal hints or admit it if the salesperson asks good discovery questions, builds trust, or touches near the topic): ${currentScenario.hiddenPainPoint}
+
+Current internal buyer meters (0-100):
+- Trust: ${meters.trust}
+- Buying Intent: ${meters.intent}
+- Guard/Resistance: ${meters.guard}
+
+Rules for your response:
+1. Stay 100% in character. Sound like a real human buyer in a conversation—concise (2 to 4 sentences), natural, reactive, never robotic.
+2. Adjust Trust, Buying Intent, and Guard realistically based on the salesperson's last message:
+   - If they pitch features without asking questions or ignore your objection, lower Trust and raise Guard.
+   - If they ask thoughtful discovery questions, show empathy, or uncover your hidden pain point, boost Trust & Buying Intent and lower Guard.
+   - If Intent reaches >= 90 and they ask for the close/next step, agree to move forward (dealStatus: "CLOSED_WON").
+   - If they are rude or Trust drops <= 10, walk away (dealStatus: "CLOSED_LOST"). Otherwise keep dealStatus: "ONGOING".
+3. Provide 2-3 short tactical suggestions for what the salesperson could try next.`;
+
+      const formattedHistory = conversationHistory.map(turn => ({
+        role: turn.role === 'user' ? 'user' : 'model',
+        parts: [{ text: turn.text }]
+      }));
+
+      const payload = {
+        contents: formattedHistory,
+        systemInstruction: { parts: [{ text: systemInstruction }] },
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              reply: { type: "STRING" },
+              mood: { type: "STRING" },
+              trust: { type: "INTEGER" },
+              intent: { type: "INTEGER" },
+              guard: { type: "INTEGER" },
+              dealStatus: { type: "STRING", enum: ["ONGOING", "CLOSED_WON", "CLOSED_LOST"] },
+              suggestedTactics: {
+                type: "ARRAY",
+                items: { type: "STRING" }
+              }
+            },
+            required: ["reply", "mood", "trust", "intent", "guard", "dealStatus", "suggestedTactics"]
+          }
+        }
+      };
+
+      const data = await fetchGeminiWithRetry(payload);
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      return JSON.parse(rawText);
+    }
+
+    // =========================================================================
+    // END-OF-CALL DEAL EVALUATION & CLOSING REPORT
+    // =========================================================================
+    async function endCallAndEvaluate() {
+      if (conversationHistory.length < 2) {
+        showToast('Have at least one exchange with the buyer before evaluating!', 'info');
+        return;
+      }
+
+      window.speechSynthesis?.cancel();
+      switchView('report');
+      document.getElementById('report-loading').classList.remove('hidden');
+      document.getElementById('report-content').classList.add('hidden');
+
+      try {
+        const report = await generateSalesReport();
+        renderSalesReport(report);
+      } catch (err) {
+        showToast('Could not generate report right now. Returning to scene.', 'error');
+        switchView('roleplay');
+      }
+    }
+
+    async function generateSalesReport() {
+      const transcriptText = conversationHistory
+        .map(m => `${m.role === 'user' ? `SALESPERSON (${currentScenario.sellerRole || 'Closer'})` : `BUYER (${currentScenario.name})`}: ${m.text}`)
+        .join('\n');
+
+      const mandatoryReqs = (currentScenario.mandatoryRequirements || []).join('\n- ');
+
+      const prompt = `Analyze this AI Sales Master roleplay transcript and produce an expert, brutally honest, high-value Deal Closing Coaching Report.
+
+SCENARIO CONTEXT:
+- Scenario Name: ${currentScenario.scenarioTitle || currentScenario.product}
+- Buyer: ${currentScenario.name} (${currentScenario.role})
+- Assigned Seller Persona: ${currentScenario.sellerRole || 'Consultative Closer'}
+- Product & Deal Size: ${currentScenario.product} (${currentScenario.dealValue})
+- Surface Objection: ${currentScenario.surfaceObjection}
+- Buyer's Hidden Pain Point (The Key to Closing): ${currentScenario.hiddenPainPoint}
+- Mandatory Admin Seller Win Criteria:
+- ${mandatoryReqs}
+- Final Buyer Meters: Trust ${meters.trust}%, Buying Intent ${meters.intent}%, Resistance/Guard ${meters.guard}%
+
+TRANSCRIPT:
+${transcriptText}
+
+Evaluate the salesperson on:
+1. Overall Score (0-100) and Outcome ("CLOSED_WON", "STALLED", or "CLOSED_LOST").
+2. Skill scores (0-100) for: discovery, valueFraming, objectionHandling, closingUrgency.
+3. Audit each of the Mandatory Admin Seller Win Criteria (passed: true/false + short note).
+4. 2-3 specific things that worked well.
+5. 2-3 missed opportunities / what could have been done to close the sale.
+6. 2 exact "Say This Instead" rewrites showing what the salesperson actually said (or missed saying) vs. the exact high-converting phrase that would have unlocked the buyer's hidden trigger and closed the deal.`;
+
+      const payload = {
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              overallScore: { type: "INTEGER" },
+              outcome: { type: "STRING", enum: ["CLOSED_WON", "STALLED", "CLOSED_LOST"] },
+              headline: { type: "STRING" },
+              executiveSummary: { type: "STRING" },
+              skills: {
+                type: "OBJECT",
+                properties: {
+                  discovery: { type: "INTEGER" },
+                  valueFraming: { type: "INTEGER" },
+                  objectionHandling: { type: "INTEGER" },
+                  closingUrgency: { type: "INTEGER" }
+                },
+                required: ["discovery", "valueFraming", "objectionHandling", "closingUrgency"]
+              },
+              criteriaAudit: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    criterion: { type: "STRING" },
+                    passed: { type: "BOOLEAN" },
+                    feedback: { type: "STRING" }
+                  },
+                  required: ["criterion", "passed", "feedback"]
+                }
+              },
+              strengths: {
+                type: "ARRAY",
+                items: { type: "STRING" }
+              },
+              missedOpportunities: {
+                type: "ARRAY",
+                items: { type: "STRING" }
+              },
+              scriptRewrites: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    momentContext: { type: "STRING" },
+                    whatWasSaidOrMissed: { type: "STRING" },
+                    winningAlternative: { type: "STRING" },
+                    whyItWorks: { type: "STRING" }
+                  },
+                  required: ["momentContext", "whatWasSaidOrMissed", "winningAlternative", "whyItWorks"]
+                }
+              }
+            },
+            required: ["overallScore", "outcome", "headline", "executiveSummary", "skills", "criteriaAudit", "strengths", "missedOpportunities", "scriptRewrites"]
+          }
+        }
+      };
+
+      const data = await fetchGeminiWithRetry(payload);
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      return JSON.parse(rawText);
+    }
+
+    function renderSalesReport(report) {
+      document.getElementById('report-loading').classList.add('hidden');
+      document.getElementById('report-content').classList.remove('hidden');
+
+      const badge = document.getElementById('rep-outcome-badge');
+      if (report.outcome === 'CLOSED_WON') {
+        badge.textContent = '🏆 DEAL OUTCOME: CLOSED WON';
+        badge.className = 'inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+      } else if (report.outcome === 'STALLED') {
+        badge.textContent = '⏳ DEAL OUTCOME: STALLED / FOLLOW-UP NEEDED';
+        badge.className = 'inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40';
+      } else {
+        badge.textContent = '❌ DEAL OUTCOME: LOST OPPORTUNITY';
+        badge.className = 'inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-rose-500/20 text-rose-300 border border-rose-500/40';
+      }
+
+      document.getElementById('rep-headline').textContent = report.headline;
+      document.getElementById('rep-summary').textContent = report.executiveSummary;
+      document.getElementById('rep-buyer-name').textContent = currentScenario.name;
+      document.getElementById('rep-deal-size').textContent = `${currentScenario.dealValue} • ${currentScenario.product}`;
+
+      const score = clamp(report.overallScore, 0, 100);
+      document.getElementById('rep-score-num').textContent = score;
+      const circumference = 264;
+      const offset = circumference - (score / 100) * circumference;
+      const circle = document.getElementById('rep-score-circle');
+      circle.style.strokeDashoffset = offset;
+      circle.style.stroke = score >= 75 ? '#10B981' : score >= 50 ? '#F59E0B' : '#F43F5E';
+
+      setSkillBar('discovery', report.skills.discovery);
+      setSkillBar('value', report.skills.valueFraming);
+      setSkillBar('objection', report.skills.objectionHandling);
+      setSkillBar('closing', report.skills.closingUrgency);
+
+      // Admin Criteria Audit
+      const auditContainer = document.getElementById('rep-criteria-audit');
+      auditContainer.innerHTML = (report.criteriaAudit || []).map(item => `
+        <div class="p-3.5 rounded-2xl bg-kavana-bg/70 border ${item.passed ? 'border-emerald-500/35' : 'border-rose-500/35'} space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-bold uppercase tracking-wider ${item.passed ? 'text-emerald-400' : 'text-rose-400'}">
+              ${item.passed ? '✓ PASSED' : '✕ MISSED'}
+            </span>
+          </div>
+          <div class="text-xs font-semibold text-white">${escapeHTML(item.criterion)}</div>
+          <p class="text-[11px] text-slate-400">${escapeHTML(item.feedback)}</p>
+        </div>
+      `).join('');
+
+      // Strengths List
+      const strengthsList = document.getElementById('rep-strengths-list');
+      strengthsList.innerHTML = report.strengths.map(item => `
+        <li class="flex items-start gap-2.5 p-3 rounded-2xl bg-kavana-bg/60 border border-kavana-border/70">
+          <span class="text-emerald-400 font-bold mt-0.5">✓</span>
+          <span>${escapeHTML(item)}</span>
+        </li>
+      `).join('');
+
+      // Hidden Trigger & Missed Opportunities
+      document.getElementById('rep-hidden-trigger').textContent = currentScenario.hiddenPainPoint;
+      const missedList = document.getElementById('rep-missed-list');
+      missedList.innerHTML = report.missedOpportunities.map(item => `
+        <li class="flex items-start gap-2.5 p-3 rounded-2xl bg-kavana-bg/60 border border-kavana-border/70">
+          <span class="text-rose-400 font-bold mt-0.5">!</span>
+          <span>${escapeHTML(item)}</span>
+        </li>
+      `).join('');
+
+      // Winning Script Rewrites
+      const rewritesList = document.getElementById('rep-rewrites-list');
+      rewritesList.innerHTML = report.scriptRewrites.map(rw => `
+        <div class="p-4 rounded-2xl bg-kavana-bg/80 border border-kavana-border space-y-2.5 flex flex-col justify-between">
+          <div class="space-y-2">
+            <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300">
+              ${escapeHTML(rw.momentContext)}
+            </span>
+            <div class="text-xs text-rose-300/90 bg-rose-500/10 p-2.5 rounded-xl border border-rose-500/20">
+              <strong class="block text-[10px] uppercase tracking-wider text-rose-400 mb-0.5">Your Approach:</strong>
+              "${escapeHTML(rw.whatWasSaidOrMissed)}"
+            </div>
+            <div class="text-xs text-emerald-200 bg-emerald-500/10 p-2.5 rounded-xl border border-emerald-500/25">
+              <strong class="block text-[10px] uppercase tracking-wider text-emerald-400 mb-0.5">Closer Phrase to Use:</strong>
+              "${escapeHTML(rw.winningAlternative)}"
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-400 pt-1 border-t border-kavana-border/60">
+            <strong class="text-slate-300">Psychology:</strong> ${escapeHTML(rw.whyItWorks)}
+          </p>
+        </div>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    function setSkillBar(key, val) {
+      const clamped = clamp(val, 0, 100);
+      document.getElementById(`skill-${key}-val`).textContent = `${clamped}%`;
+      document.getElementById(`skill-${key}-bar`).style.width = `${clamped}%`;
+    }
+
+    // =========================================================================
+    // WEB SPEECH API (VOICE INPUT & AI VOICE OUTPUT)
+    // =========================================================================
+    function initSpeechRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) return;
+
+      recognition = new SpeechRecognition();
+      recognition.continuous = false;
+      recognition.interimResults = true;
+      recognition.lang = 'en-IN';
+
+      recognition.onstart = () => {
+        isListening = true;
+        document.getElementById('voice-listening-banner').classList.remove('hidden');
+        document.getElementById('mic-btn').classList.add('bg-rose-500/20', 'border-rose-500', 'text-rose-400');
+      };
+
+      recognition.onresult = (event) => {
+        let transcript = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+        }
+        document.getElementById('user-input').value = transcript;
+      };
+
+      recognition.onerror = () => {
+        stopVoiceRecognition();
+        showToast('Microphone unavailable or permission denied. You can type your pitch!', 'info');
+      };
+
+      recognition.onend = () => {
+        stopVoiceRecognition();
+      };
+    }
+
+    function toggleVoiceRecognition() {
+      if (!recognition) {
+        showToast('Speech-to-text is not supported in this browser. Please type your response.', 'info');
+        return;
+      }
+      if (isListening) {
+        stopVoiceRecognition();
+      } else {
+        window.speechSynthesis?.cancel();
+        try {
+          recognition.start();
+        } catch (e) {
+          stopVoiceRecognition();
+        }
+      }
+    }
+
+    function stopVoiceRecognition() {
+      isListening = false;
+      document.getElementById('voice-listening-banner').classList.add('hidden');
+      document.getElementById('mic-btn').classList.remove('bg-rose-500/20', 'border-rose-500', 'text-rose-400');
+      try {
+        recognition?.stop();
+      } catch (e) {}
+    }
+
+    function toggleTTS() {
+      ttsEnabled = !ttsEnabled;
+      const icon = document.getElementById('tts-icon');
+      const label = document.getElementById('tts-label');
+      if (ttsEnabled) {
+        icon.setAttribute('data-lucide', 'volume-2');
+        label.textContent = 'Voice On';
+        showToast('AI Buyer voice enabled', 'info');
+      } else {
+        window.speechSynthesis?.cancel();
+        icon.setAttribute('data-lucide', 'volume-x');
+        label.textContent = 'Muted';
+      }
+      lucide.createIcons();
+    }
+
+    function speakText(text) {
+      if (!ttsEnabled || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = 1.03;
+      utterance.pitch = 1.0;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    // =========================================================================
+    // GEMINI API FETCH WITH EXPONENTIAL BACKOFF & UTILITIES
+    // =========================================================================
+    async function fetchGeminiWithRetry(payload, maxRetries = 3) {
+      let delay = 1000;
+
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const response = await fetch('/api/gemini', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              model: GEMINI_MODEL,
+              ...payload
+            })
+          });
+
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+
+          return await response.json();
+        } catch (err) {
+          if (attempt === maxRetries) throw err;
+          await new Promise(res => setTimeout(res, delay));
+          delay *= 2;
+        }
+      }
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const styles = {
+        success: 'bg-emerald-950/90 border-emerald-500/50 text-emerald-200',
+        error: 'bg-rose-950/90 border-rose-500/50 text-rose-200',
+        info: 'bg-kavana-card/95 border-purple-500/50 text-purple-100'
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs font-medium backdrop-blur-md transition-all duration-300 ${styles[type] || styles.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    function getTimeString() {
+      return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function clamp(num, min, max) {
+      return Math.min(Math.max(Number(num) || 0, min), max);
+    }
+
+    function escapeHTML(str) {
+      const div = document.createElement('div');
+      div.textContent = str ?? '';
+      return div.innerHTML;
+    }
+
+    function escapeAttr(str) {
+      return String(str ?? '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>

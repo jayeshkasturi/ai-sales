@@ -1,0 +1,10 @@
+{
+  "name": "AI Sales Master",
+  "description": "AI Deal Closing & Roleplay Simulator with User Practice Arena and Admin Scenario Architect.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "capabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
