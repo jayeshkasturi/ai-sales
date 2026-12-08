@@ -1,0 +1,1615 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Sales Master | Admin Scenario & Team Control Portal</title>
+  <meta name="description" content="Admin portal for AI Sales Master to publish live scenarios, monitor Team Leader groups, and manage registered contacts." />
+  <meta name="theme-color" content="#09090F" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            kavana: {
+              bg: '#09090F',
+              surface: '#12131C',
+              card: '#181A27',
+              border: '#26293D',
+              accent: '#8B5CF6',
+              accentHover: '#7C3AED',
+              pink: '#EC4899',
+              emerald: '#10B981',
+              amber: '#F59E0B',
+              rose: '#F43F5E',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #09090F;
+      color: #F8FAFC;
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #09090F; }
+    ::-webkit-scrollbar-thumb { background: #26293D; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3F4466; }
+
+    .glass-panel {
+      background: rgba(24, 26, 39, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .scene-gradient {
+      background: radial-gradient(circle at top right, rgba(139, 92, 246, 0.16), transparent 50%),
+                  radial-gradient(circle at bottom left, rgba(245, 158, 11, 0.10), transparent 50%);
+    }
+    .select-chip {
+      transition: all 0.18s ease;
+    }
+    .select-chip.selected {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.28), rgba(236, 72, 153, 0.22));
+      border-color: #A855F7;
+      color: #FFFFFF;
+      box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.4), 0 8px 20px -6px rgba(139, 92, 246, 0.35);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-kavana-accent selection:text-white">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- Confirmation Modal (Iframe-safe, no native confirm/alert) -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm glass-panel rounded-3xl p-6 border border-amber-500/40 space-y-4 shadow-2xl">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 id="confirm-modal-title" class="font-display font-bold text-base text-white">Confirm Action</h3>
+          <p id="confirm-modal-message" class="text-xs text-slate-300 mt-0.5">Are you sure?</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" onclick="closeConfirmModal(false)" class="px-4 py-2 rounded-xl bg-kavana-card border border-kavana-border text-xs font-semibold text-slate-300 hover:text-white transition">Cancel</button>
+        <button type="button" id="confirm-modal-accept" onclick="closeConfirmModal(true)" class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 font-bold text-xs shadow-lg transition">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 glass-panel border-b border-kavana-border px-4 sm:px-6 py-3">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20 shrink-0">
+          <i data-lucide="crown" class="w-5 h-5 text-slate-950"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-display font-bold text-lg tracking-tight text-white">AI Sales Master</span>
+            <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/35">Admin Portal</span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden sm:block">Standalone Admin Backend • Live Real-Time Sync to User Arena</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div id="admin-sse-pill" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-semibold text-emerald-300">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="admin-sse-label">Live Sync Active</span>
+        </div>
+
+        <a href="/" class="px-3.5 py-2 rounded-xl bg-kavana-card border border-purple-500/40 hover:border-purple-400 text-xs sm:text-sm font-semibold text-white transition flex items-center gap-1.5 shadow-sm">
+          <i data-lucide="users" class="w-4 h-4 text-purple-400"></i>
+          <span>Open User Arena</span>
+        </a>
+
+        <button id="header-lock-btn" type="button" onclick="lockAdminStudio()" class="hidden px-3 py-2 rounded-xl bg-rose-500/15 border border-rose-500/30 text-xs font-semibold text-rose-300 hover:bg-rose-500/25 transition items-center gap-1.5">
+          <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Lock</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 flex flex-col">
+
+    <!-- ADMIN LOCK GATE -->
+    <section id="admin-lock-screen" class="max-w-md mx-auto my-8 glass-panel rounded-3xl p-7 border border-amber-500/30 text-center space-y-5 shadow-2xl scene-gradient">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-400 shadow-lg shadow-amber-500/10">
+        <i data-lucide="shield-check" class="w-8 h-8"></i>
+      </div>
+      <div class="space-y-1.5">
+        <span class="text-[11px] font-bold uppercase tracking-widest text-amber-400">Restricted Backend • AI Sales Master</span>
+        <h1 class="font-display text-2xl font-extrabold text-white">Admin Scenario Architect</h1>
+        <p class="text-xs text-slate-300 leading-relaxed">
+          Create and push scenarios live to the User Arena in real time, monitor Team Leader groups, and manage registered contacts.
+        </p>
+      </div>
+
+      <!-- First-Run Setup Form -->
+      <form id="admin-setup-box" onsubmit="setupAdminPassword(event)" class="hidden space-y-3 text-left">
+        <div class="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-200">
+          First-time setup: choose an Admin password to protect the backend and contact directory.
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Set Admin Password (min 4 chars)</label>
+          <input type="password" id="admin-setup-input" minlength="4" maxlength="64" required placeholder="Create password" class="w-full text-center tracking-[0.2em] font-mono text-base bg-kavana-bg border border-kavana-border rounded-xl px-4 py-3 text-white focus:outline-none focus:border-amber-400" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Confirm Admin Password</label>
+          <input type="password" id="admin-setup-confirm" minlength="4" maxlength="64" required placeholder="Confirm password" class="w-full text-center tracking-[0.2em] font-mono text-base bg-kavana-bg border border-kavana-border rounded-xl px-4 py-3 text-white focus:outline-none focus:border-amber-400" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-bold text-sm shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-2">
+          <i data-lucide="key-round" class="w-4 h-4"></i>
+          <span>Claim &amp; Unlock Admin Portal</span>
+        </button>
+      </form>
+
+      <!-- Returning Admin Unlock Form -->
+      <form id="admin-login-box" onsubmit="unlockAdminStudio(event)" class="space-y-3 text-left">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Enter Admin Password</label>
+          <input type="password" id="admin-pin-input" maxlength="64" required placeholder="••••••••" class="w-full text-center tracking-[0.3em] font-mono text-lg bg-kavana-bg border border-kavana-border rounded-xl px-4 py-3 text-white focus:outline-none focus:border-amber-400" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-bold text-sm shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-2">
+          <i data-lucide="unlock" class="w-4 h-4"></i>
+          <span>Unlock Admin Portal</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- UNLOCKED ADMIN WORKSPACE -->
+    <section id="admin-workspace" class="hidden space-y-6 pb-12">
+
+      <!-- Admin Top Banner -->
+      <div class="glass-panel rounded-3xl p-5 sm:p-6 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4 scene-gradient">
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-slate-950 shadow-lg shrink-0">
+            <i data-lucide="radio" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="font-display text-xl sm:text-2xl font-extrabold text-white">Admin Backend — Live Scenario Architect</h1>
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Real-Time Connected</span>
+            </div>
+            <p class="text-xs text-slate-300 mt-0.5">Every scenario published, edited, cloned, or removed here broadcasts instantly to connected User Arena clients.</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 self-end sm:self-center">
+          <button type="button" onclick="toggleAdminPasswordPanel()" class="px-3.5 py-2 rounded-xl bg-kavana-card border border-amber-500/35 text-xs font-semibold text-amber-200 hover:bg-amber-500/15 transition flex items-center gap-1.5">
+            <i data-lucide="key-round" class="w-3.5 h-3.5 text-amber-400"></i>
+            <span>Change Password</span>
+          </button>
+          <button type="button" onclick="resetAdminBuilder()" class="px-3.5 py-2 rounded-xl bg-kavana-card border border-kavana-border text-xs font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span>New Blank Scenario</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Change Admin Password Panel -->
+      <div id="admin-password-panel" class="hidden glass-panel rounded-3xl p-5 sm:p-6 border border-amber-500/35 space-y-4 scene-gradient">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+              <i data-lucide="key-round" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h3 class="font-display font-bold text-sm sm:text-base text-white">Change Admin Password</h3>
+              <p class="text-[11px] text-slate-400">Update the password required to unlock this Admin Portal (minimum 4 characters).</p>
+            </div>
+          </div>
+          <button type="button" onclick="toggleAdminPasswordPanel(false)" class="p-1.5 rounded-xl bg-kavana-bg border border-kavana-border text-slate-400 hover:text-white transition" title="Close">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <form id="admin-pass-form" onsubmit="handleAdminPasswordChange(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Current Password</label>
+            <input type="password" id="adm-current-pass" maxlength="64" required placeholder="Enter current" class="w-full bg-kavana-bg border border-kavana-border rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1">New Password</label>
+            <input type="password" id="adm-new-pass" maxlength="64" minlength="4" required placeholder="Min 4 characters" class="w-full bg-kavana-bg border border-kavana-border rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Confirm New Password</label>
+            <input type="password" id="adm-confirm-pass" maxlength="64" minlength="4" required placeholder="Re-enter new" class="w-full bg-kavana-bg border border-kavana-border rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-400" />
+          </div>
+          <div>
+            <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-bold text-xs shadow-lg shadow-amber-500/20 transition">
+              Save Password
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Main Two-Column Admin Architect Layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- LEFT COLUMN (7 Cols): COMPREHENSIVE CLICK-TO-SELECT SCENARIO CONFIGURATOR -->
+        <div class="lg:col-span-7 space-y-5">
+
+          <!-- STEP 1 -->
+          <div class="glass-panel rounded-3xl p-5 sm:p-6 border border-kavana-border space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display font-bold text-base text-white flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-purple-500/20 text-purple-300 text-xs font-bold flex items-center justify-center border border-purple-500/30">1</span>
+                Scenario Identity, Sector &amp; Deal Stage
+              </h2>
+              <span id="admin-editing-badge" class="hidden text-[11px] font-semibold px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-300">Editing Existing</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1.5">Scenario Title / Name *</label>
+                <input type="text" id="adm-scenario-name" oninput="syncAdminPreview()" placeholder="e.g., Sky Villa Price Negotiation" class="w-full bg-kavana-bg border border-kavana-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-purple-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1.5">Deal Value &amp; Product Offer *</label>
+                <input type="text" id="adm-deal-product" oninput="syncAdminPreview()" placeholder="e.g., 4BHK Sky Villa (₹2.4 Cr)" class="w-full bg-kavana-bg border border-kavana-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-purple-500" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-2">Click to Select Sector / Industry (12 Options)</label>
+              <div id="adm-industry-chips" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-2">Click to Stage Meeting Environment &amp; Deal Phase</label>
+              <div id="adm-stage-chips" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-2">Click to Select Difficulty Tier</label>
+              <div id="adm-difficulty-chips" class="grid grid-cols-3 gap-2.5"></div>
+            </div>
+          </div>
+
+          <!-- STEP 2 -->
+          <div class="glass-panel rounded-3xl p-5 sm:p-6 border border-kavana-border space-y-4">
+            <h2 class="font-display font-bold text-base text-white flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-pink-500/20 text-pink-300 text-xs font-bold flex items-center justify-center border border-pink-500/30">2</span>
+              Stage AI Buyer Character &amp; Psychology
+            </h2>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-2">Click to Pick Buyer Archetype (8 Personas)</label>
+              <div id="adm-buyer-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Buyer Display Name</label>
+                <input type="text" id="adm-buyer-name" oninput="syncAdminPreview()" class="w-full bg-kavana-bg border border-kavana-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Buyer Title / Designation</label>
+                <input type="text" id="adm-buyer-role" oninput="syncAdminPreview()" class="w-full bg-kavana-bg border border-kavana-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-500" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-2">Click to Select Buyer Mood &amp; Communication Style</label>
+              <div id="adm-mood-chips" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <label class="text-xs font-semibold text-slate-300">Click to Toggle Surface Objections (Multi-Select)</label>
+                <span id="adm-obj-count" class="text-[11px] font-bold text-amber-400">1 Selected</span>
+              </div>
+              <div id="adm-objection-chips" class="flex flex-wrap gap-2"></div>
+              <input type="text" id="adm-custom-objection" oninput="syncAdminPreview()" placeholder="Optional: Add custom objection override..." class="mt-2 w-full bg-kavana-bg border border-kavana-border rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-purple-500" />
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <label class="text-xs font-semibold text-slate-300">Click to Toggle Secret Hidden Triggers (Unlocks the Close)</label>
+                <span id="adm-pain-count" class="text-[11px] font-bold text-purple-400">1 Selected</span>
+              </div>
+              <div id="adm-pain-chips" class="flex flex-wrap gap-2"></div>
+              <input type="text" id="adm-custom-pain" oninput="syncAdminPreview()" placeholder="Optional: Add custom hidden pain point..." class="mt-2 w-full bg-kavana-bg border border-kavana-border rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-purple-500" />
+            </div>
+          </div>
+
+          <!-- STEP 3 -->
+          <div class="glass-panel rounded-3xl p-5 sm:p-6 border border-kavana-border space-y-4">
+            <h2 class="font-display font-bold text-base text-white flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-300 text-xs font-bold flex items-center justify-center border border-emerald-500/30">3</span>
+              Stage Seller Role &amp; Mandatory Win Criteria
+            </h2>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-2">Click to Pick Seller Persona (User's Assigned Role)</label>
+              <div id="adm-seller-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <label class="text-xs font-semibold text-slate-300">Click to Toggle Mandatory Seller Win Criteria (Audited in Report)</label>
+                <span id="adm-req-count" class="text-[11px] font-bold text-emerald-400">3 Selected</span>
+              </div>
+              <div id="adm-requirement-chips" class="flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN (5 Cols): LIVE BLUEPRINT & MANAGED ARENA SCENARIOS -->
+        <div class="lg:col-span-5 space-y-5 lg:sticky lg:top-20">
+
+          <!-- Live Blueprint Summary Card -->
+          <div class="glass-panel rounded-3xl p-5 sm:p-6 border border-purple-500/40 space-y-4 scene-gradient shadow-xl">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-purple-300 flex items-center gap-1.5">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Live Staged Blueprint
+              </span>
+              <div class="flex items-center gap-1.5">
+                <span id="prev-stage-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded bg-white/10 text-slate-200">Live Site Visit</span>
+                <span id="prev-diff-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">Challenger</span>
+              </div>
+            </div>
+
+            <div>
+              <h3 id="prev-title" class="font-display font-extrabold text-xl text-white">Untitled Sales Scenario</h3>
+              <p id="prev-offer" class="text-xs text-emerald-400 font-semibold mt-0.5">High-Ticket Offer</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="p-3 rounded-2xl bg-kavana-bg/85 border border-kavana-border space-y-1">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-pink-400 block">Staged AI Buyer</span>
+                <div class="flex items-center gap-2">
+                  <span id="prev-buyer-avatar" class="text-xl">🧠</span>
+                  <div class="min-w-0">
+                    <div id="prev-buyer-name" class="text-xs font-bold text-white truncate">Vikramaditya Mehta</div>
+                    <div id="prev-buyer-arch" class="text-[10px] text-slate-400 truncate">Analytical Engineer</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-2xl bg-kavana-bg/85 border border-kavana-border space-y-1">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 block">Staged Seller</span>
+                <div class="flex items-center gap-2">
+                  <span id="prev-seller-avatar" class="text-xl">💼</span>
+                  <div class="min-w-0">
+                    <div id="prev-seller-role" class="text-xs font-bold text-white truncate">Consultative Closer</div>
+                    <div id="prev-industry" class="text-[10px] text-slate-400 truncate">Real Estate</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-kavana-bg/80 border border-kavana-border space-y-2 text-xs">
+              <div>
+                <span class="text-[10px] uppercase font-bold text-amber-400 block">Staged Surface Objections:</span>
+                <p id="prev-objection" class="text-slate-200 mt-0.5">Price per sq. ft. feels 15% higher than nearby competitors.</p>
+              </div>
+              <div class="pt-1.5 border-t border-kavana-border/60">
+                <span class="text-[10px] uppercase font-bold text-purple-300 block">Staged Hidden Triggers:</span>
+                <p id="prev-pain" class="text-slate-300 mt-0.5">Needs zero-step access &amp; private lift for elderly parents.</p>
+              </div>
+            </div>
+
+            <div>
+              <span class="text-[10px] uppercase font-bold text-slate-400 block mb-1.5">Mandatory Seller Win Criteria:</span>
+              <div id="prev-req-list" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <div class="pt-2 flex flex-col sm:flex-row gap-2.5">
+              <button type="button" id="btn-save-scenario" onclick="saveAdminScenario()" class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-kavana-accent to-kavana-pink text-white font-bold text-xs shadow-lg shadow-purple-500/25 hover:opacity-95 transition flex items-center justify-center gap-1.5">
+                <i data-lucide="radio" class="w-4 h-4"></i>
+                <span id="save-btn-label">Publish Live to User Arena</span>
+              </button>
+              <a href="/" class="py-3 px-4 rounded-xl bg-kavana-card hover:bg-white/10 border border-purple-500/40 text-white font-semibold text-xs transition flex items-center justify-center gap-1.5">
+                <i data-lucide="external-link" class="w-4 h-4 text-purple-300"></i>
+                <span>View User Arena</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Managed Scenarios Library -->
+          <div class="glass-panel rounded-3xl p-5 border border-kavana-border space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-display font-bold text-sm text-white flex items-center gap-2">
+                <i data-lucide="folder-kanban" class="w-4 h-4 text-amber-400"></i>
+                <span>All Global Arena Scenarios (<span id="admin-scenario-count">0</span>)</span>
+              </h3>
+              <button type="button" onclick="confirmRestoreDefaultScenarios()" class="text-[11px] text-slate-400 hover:text-amber-300 underline">Restore 20 Presets</button>
+            </div>
+            <div id="admin-managed-list" class="space-y-2 max-h-80 overflow-y-auto pr-1">
+              <div class="text-xs text-slate-400 py-4 text-center">Loading scenarios...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACTIVE TEAM LEADER GROUPS OVERVIEW -->
+      <div id="admin-teams-panel" class="glass-panel rounded-3xl p-5 sm:p-6 border border-purple-500/30 space-y-4 scene-gradient">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-300 shrink-0">
+              <i data-lucide="users" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="font-display font-bold text-base sm:text-lg text-white">Team Leader Groups (<span id="admin-teams-count">0</span>)</h2>
+              <p class="text-xs text-slate-400">Live overview of Team Leader groups, shareable join codes, member counts, and team-scoped scenarios.</p>
+            </div>
+          </div>
+          <button type="button" onclick="fetchAdminTeams()" class="px-3 py-1.5 rounded-xl bg-kavana-card border border-kavana-border hover:border-purple-400/50 text-xs font-semibold text-slate-200 transition flex items-center gap-1.5 self-start sm:self-center">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span>Refresh Teams</span>
+          </button>
+        </div>
+
+        <div id="admin-teams-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div class="col-span-full text-xs text-slate-400 py-4 text-center">Loading Team Leader groups...</div>
+        </div>
+      </div>
+
+      <!-- REGISTERED USERS & TEAM LEADERS DIRECTORY -->
+      <div id="admin-leads-panel" class="glass-panel rounded-3xl p-5 sm:p-6 border border-emerald-500/30 space-y-4 scene-gradient">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+              <i data-lucide="contact" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="font-display font-bold text-base sm:text-lg text-white">Registered Users &amp; Team Leaders (<span id="admin-leads-count">0</span>)</h2>
+              <p class="text-xs text-slate-400">Submitted from User Arena registration for coaching follow-up and outreach.</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="text" id="admin-leads-search" oninput="renderAdminLeads()" placeholder="Filter name, role, email, phone..." class="bg-kavana-bg border border-kavana-border rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+            <button type="button" onclick="fetchAdminLeads()" class="px-3 py-1.5 rounded-xl bg-kavana-card border border-kavana-border hover:border-purple-400/50 text-xs font-semibold text-slate-200 transition flex items-center gap-1.5">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span>Refresh</span>
+            </button>
+            <button type="button" onclick="copyAdminLeadEmails()" class="px-3 py-1.5 rounded-xl bg-kavana-card border border-kavana-border hover:border-blue-400/50 text-xs font-semibold text-blue-200 transition flex items-center gap-1.5">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>Copy Emails</span>
+            </button>
+            <button type="button" onclick="exportAdminLeadsCSV()" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 hover:bg-emerald-500/25 text-xs font-semibold text-emerald-200 transition flex items-center gap-1.5">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Export CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="admin-leads-list" class="space-y-2 max-h-80 overflow-y-auto pr-1">
+          <div class="text-xs text-slate-400 py-6 text-center">Loading registered contacts...</div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <footer class="border-t border-kavana-border/60 py-4 px-4 text-center text-[11px] text-slate-500 flex flex-wrap items-center justify-center gap-3">
+    <span>AI Sales Master • Dedicated Admin Control Portal</span>
+    <span>•</span>
+    <a href="/" class="text-purple-400 hover:text-purple-300 underline">Go to User Practice Arena</a>
+  </footer>
+
+  <script>
+    // Catalog loaded from shared /presets.json
+    let ADMIN_CATALOG = {
+      industries: [],
+      dealStages: [],
+      difficulties: [],
+      buyerArchetypes: [],
+      buyerMoods: [],
+      objections: [],
+      hiddenPainPoints: [],
+      sellerPersonas: [],
+      mandatoryRequirements: []
+    };
+
+    let SCENARIOS = [];
+    let adminTeams = [];
+    let adminLeads = [];
+
+    // Auth state strictly in JS memory
+    let adminAuthToken = null;
+    let isAdminUnlocked = false;
+    let adminStatus = { needsSetup: false, envConfigured: false };
+    let editingScenarioId = null;
+
+    // Live SSE controller
+    let sseAbortController = null;
+    let sseReconnectTimer = null;
+
+    // Modal callback
+    let confirmCallback = null;
+
+    let adminDraft = {
+      industry: 'Real Estate',
+      dealStage: 'Live Site Visit / Demo',
+      difficulty: 'Challenger',
+      buyerArchetypeId: 'analytical-engineer',
+      mood: 'Skeptical & Guarded',
+      objections: [],
+      pains: [],
+      sellerPersonaId: 'consultative-closer',
+      requirements: []
+    };
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      await loadPresetsCatalog();
+      initAdminStudioUI();
+      await refreshAdminStatus();
+      lucide.createIcons();
+    });
+
+    async function loadPresetsCatalog() {
+      try {
+        const res = await fetch('/presets.json');
+        if (!res.ok) throw new Error('Failed to load catalog');
+        const data = await res.json();
+        if (data?.ADMIN_CATALOG) {
+          ADMIN_CATALOG = data.ADMIN_CATALOG;
+          adminDraft.objections = [ADMIN_CATALOG.objections?.[0]].filter(Boolean);
+          adminDraft.pains = [ADMIN_CATALOG.hiddenPainPoints?.[0]].filter(Boolean);
+          adminDraft.requirements = [
+            ADMIN_CATALOG.mandatoryRequirements?.[0],
+            ADMIN_CATALOG.mandatoryRequirements?.[1],
+            ADMIN_CATALOG.mandatoryRequirements?.[3]
+          ].filter(Boolean);
+        }
+      } catch (err) {
+        showToast('Could not load scenario presets catalog.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // ADMIN AUTHENTICATION & LOCK CONTROLS
+    // =========================================================================
+    async function refreshAdminStatus() {
+      try {
+        const headers = adminAuthToken ? { 'Authorization': `Bearer ${adminAuthToken}` } : {};
+        const res = await fetch('/api/admin/status', { headers });
+        if (!res.ok) return;
+        const data = await res.json();
+        adminStatus = {
+          needsSetup: Boolean(data.needsSetup),
+          envConfigured: Boolean(data.envConfigured)
+        };
+        if (!data.authenticated && isAdminUnlocked) {
+          isAdminUnlocked = false;
+          adminAuthToken = null;
+          disconnectAdminLiveEvents();
+        }
+        updateAdminLockUI();
+      } catch (err) {}
+    }
+
+    async function setupAdminPassword(e) {
+      e.preventDefault();
+      const password = document.getElementById('admin-setup-input').value;
+      const confirmPass = document.getElementById('admin-setup-confirm').value;
+
+      if (password.trim().length < 4) {
+        showToast('Admin password must be at least 4 characters.', 'error');
+        return;
+      }
+      if (password !== confirmPass) {
+        showToast('Passwords do not match.', 'error');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/admin/setup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(data?.error || 'Could not set admin password.', 'error');
+          await refreshAdminStatus();
+          return;
+        }
+        adminAuthToken = data.token;
+        adminStatus.needsSetup = false;
+        adminStatus.envConfigured = Boolean(data.envConfigured);
+        isAdminUnlocked = true;
+        document.getElementById('admin-setup-input').value = '';
+        document.getElementById('admin-setup-confirm').value = '';
+        updateAdminLockUI();
+        showToast('Admin password set and portal unlocked!', 'success');
+      } catch (err) {
+        showToast('Network error during admin setup.', 'error');
+      }
+    }
+
+    async function unlockAdminStudio(e) {
+      e.preventDefault();
+      const password = document.getElementById('admin-pin-input').value;
+      try {
+        const res = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(data?.error || 'Invalid Admin password.', 'error');
+          return;
+        }
+        adminAuthToken = data.token;
+        adminStatus.envConfigured = Boolean(data.envConfigured);
+        isAdminUnlocked = true;
+        document.getElementById('admin-pin-input').value = '';
+        updateAdminLockUI();
+        showToast('Admin Portal unlocked! Real-time Arena sync active.', 'success');
+      } catch (err) {
+        showToast('Network error verifying admin password.', 'error');
+      }
+    }
+
+    function lockAdminStudio() {
+      isAdminUnlocked = false;
+      adminAuthToken = null;
+      adminLeads = [];
+      adminTeams = [];
+      SCENARIOS = [];
+      disconnectAdminLiveEvents();
+      toggleAdminPasswordPanel(false);
+      updateAdminLockUI();
+      showToast('Admin Portal locked.', 'info');
+    }
+
+    function updateAdminLockUI() {
+      const lockScreen = document.getElementById('admin-lock-screen');
+      const workspace = document.getElementById('admin-workspace');
+      const setupBox = document.getElementById('admin-setup-box');
+      const loginBox = document.getElementById('admin-login-box');
+      const ssePill = document.getElementById('admin-sse-pill');
+      const lockBtn = document.getElementById('header-lock-btn');
+
+      if (setupBox && loginBox) {
+        setupBox.classList.toggle('hidden', !adminStatus.needsSetup);
+        loginBox.classList.toggle('hidden', adminStatus.needsSetup);
+      }
+
+      if (isAdminUnlocked && adminAuthToken) {
+        lockScreen.classList.add('hidden');
+        workspace.classList.remove('hidden');
+        ssePill.classList.remove('hidden');
+        ssePill.classList.add('flex');
+        lockBtn.classList.remove('hidden');
+        lockBtn.classList.add('flex');
+
+        fetchAdminArenaData();
+        fetchAdminLeads();
+        connectAdminLiveEvents();
+      } else {
+        lockScreen.classList.remove('hidden');
+        workspace.classList.add('hidden');
+        ssePill.classList.add('hidden');
+        ssePill.classList.remove('flex');
+        lockBtn.classList.add('hidden');
+        lockBtn.classList.remove('flex');
+      }
+      lucide.createIcons();
+    }
+
+    function toggleAdminPasswordPanel(forceState) {
+      const panel = document.getElementById('admin-password-panel');
+      if (!panel) return;
+      if (adminStatus.envConfigured) {
+        showToast('Admin password is managed via ADMIN_PASSWORD in Settings > Secrets.', 'info');
+        return;
+      }
+      const shouldShow = typeof forceState === 'boolean' ? forceState : panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !shouldShow);
+      if (shouldShow) {
+        document.getElementById('adm-current-pass').value = '';
+        document.getElementById('adm-new-pass').value = '';
+        document.getElementById('adm-confirm-pass').value = '';
+        document.getElementById('adm-current-pass').focus();
+      }
+    }
+
+    async function handleAdminPasswordChange(e) {
+      e.preventDefault();
+      if (!isAdminUnlocked || !adminAuthToken) return;
+      const currentPassword = document.getElementById('adm-current-pass').value;
+      const newPassword = document.getElementById('adm-new-pass').value;
+      const confirmPass = document.getElementById('adm-confirm-pass').value;
+
+      if (newPassword.trim().length < 4) {
+        showToast('New password must be at least 4 characters.', 'error');
+        return;
+      }
+      if (newPassword !== confirmPass) {
+        showToast('New password and confirmation do not match.', 'error');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/admin/change-password', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${adminAuthToken}`
+          },
+          body: JSON.stringify({ currentPassword, newPassword })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(data?.error || 'Failed to update password.', 'error');
+          return;
+        }
+        toggleAdminPasswordPanel(false);
+        showToast('Admin password updated successfully!', 'success');
+      } catch (err) {
+        showToast('Network error updating admin password.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // REAL-TIME SSE CLIENT (FETCH READABLESTREAM WITH BEARER AUTH)
+    // =========================================================================
+    function disconnectAdminLiveEvents() {
+      if (sseReconnectTimer) {
+        clearTimeout(sseReconnectTimer);
+        sseReconnectTimer = null;
+      }
+      if (sseAbortController) {
+        sseAbortController.abort();
+        sseAbortController = null;
+      }
+    }
+
+    async function connectAdminLiveEvents() {
+      disconnectAdminLiveEvents();
+      if (!isAdminUnlocked || !adminAuthToken) return;
+
+      const labelEl = document.getElementById('admin-sse-label');
+      if (labelEl) labelEl.textContent = 'Connecting Live Sync...';
+
+      sseAbortController = new AbortController();
+      try {
+        const res = await fetch('/api/events', {
+          headers: { 'Authorization': `Bearer ${adminAuthToken}` },
+          signal: sseAbortController.signal
+        });
+        if (!res.ok || !res.body) {
+          if (res.status === 401 || res.status === 403) {
+            lockAdminStudio();
+            return;
+          }
+          throw new Error('SSE unavailable');
+        }
+
+        if (labelEl) labelEl.textContent = 'Live Sync Active';
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const frames = buffer.split('\n\n');
+          buffer = frames.pop() || '';
+          for (const frame of frames) {
+            if (!frame.trim() || frame.startsWith(':')) continue;
+            let eventName = 'message';
+            let dataLine = '';
+            for (const line of frame.split('\n')) {
+              if (line.startsWith('event:')) eventName = line.slice(6).trim();
+              else if (line.startsWith('data:')) dataLine += line.slice(5).trim();
+            }
+            if (eventName === 'scenarios_updated') {
+              fetchAdminArenaData();
+            } else if (eventName === 'team_updated') {
+              fetchAdminTeams();
+            }
+          }
+        }
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+        if (labelEl) labelEl.textContent = 'Reconnecting...';
+      }
+
+      if (isAdminUnlocked && adminAuthToken) {
+        sseReconnectTimer = setTimeout(connectAdminLiveEvents, 3000);
+      }
+    }
+
+    // =========================================================================
+    // DATA LOADERS (GLOBAL SCENARIOS, TEAM LEADER GROUPS, REGISTERED LEADS)
+    // =========================================================================
+    async function fetchAdminArenaData() {
+      if (!isAdminUnlocked || !adminAuthToken) return;
+      try {
+        const res = await fetch('/api/scenarios', {
+          headers: { 'Authorization': `Bearer ${adminAuthToken}` }
+        });
+        if (!res.ok) {
+          if (res.status === 401 || res.status === 403) lockAdminStudio();
+          return;
+        }
+        const data = await res.json();
+        SCENARIOS = Array.isArray(data.globalScenarios) ? data.globalScenarios : [];
+        adminTeams = Array.isArray(data.teams) ? data.teams : [];
+        renderManagedScenarioList();
+        renderAdminTeams();
+      } catch (err) {
+        showToast('Could not load scenarios from server.', 'error');
+      }
+    }
+
+    async function fetchAdminTeams() {
+      if (!isAdminUnlocked || !adminAuthToken) return;
+      try {
+        const res = await fetch('/api/admin/teams', {
+          headers: { 'Authorization': `Bearer ${adminAuthToken}` }
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        adminTeams = Array.isArray(data.teams) ? data.teams : [];
+        renderAdminTeams();
+      } catch (err) {}
+    }
+
+    function renderAdminTeams() {
+      const countEl = document.getElementById('admin-teams-count');
+      const container = document.getElementById('admin-teams-list');
+      if (!container || !countEl) return;
+
+      countEl.textContent = adminTeams.length;
+      if (adminTeams.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full p-5 rounded-2xl bg-kavana-bg/70 border border-kavana-border text-center text-xs text-slate-400">
+            No Team Leader groups created yet. When a registered Team Leader creates a group in the User Arena, their group and join code appear here in real time.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = adminTeams.map(t => `
+        <div class="p-4 rounded-2xl bg-kavana-bg/85 border border-kavana-border space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <h3 class="text-xs font-bold text-white truncate">${escapeHTML(t.name)}</h3>
+              <p class="text-[11px] text-slate-400 truncate">Leader: ${escapeHTML(t.leaderName)}</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-purple-500/20 border border-purple-500/40 font-mono text-xs font-bold text-purple-200 tracking-wider shrink-0">${escapeHTML(t.code)}</span>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-slate-300 pt-2 border-t border-kavana-border/60">
+            <span class="flex items-center gap-1"><i data-lucide="users" class="w-3.5 h-3.5 text-emerald-400"></i> ${Number(t.memberCount) || 0} member(s)</span>
+            <span class="flex items-center gap-1"><i data-lucide="layers" class="w-3.5 h-3.5 text-amber-400"></i> ${Number(t.scenarioCount) || 0} scenario(s)</span>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    async function fetchAdminLeads() {
+      if (!isAdminUnlocked || !adminAuthToken) return;
+      try {
+        const res = await fetch('/api/admin/leads', {
+          headers: { 'Authorization': `Bearer ${adminAuthToken}` }
+        });
+        if (!res.ok) {
+          if (res.status === 401 || res.status === 403) lockAdminStudio();
+          return;
+        }
+        const data = await res.json();
+        adminLeads = Array.isArray(data.leads) ? data.leads : [];
+        renderAdminLeads();
+      } catch (err) {
+        showToast('Could not load registered contacts.', 'error');
+      }
+    }
+
+    function formatAccountRole(role) {
+      return role === 'team_leader' ? 'Team Leader' : 'User';
+    }
+
+    function renderAdminLeads() {
+      const container = document.getElementById('admin-leads-list');
+      const countBadge = document.getElementById('admin-leads-count');
+      if (!container || !countBadge) return;
+
+      countBadge.textContent = adminLeads.length;
+      const query = (document.getElementById('admin-leads-search')?.value || '').trim().toLowerCase();
+      const filtered = adminLeads.filter(u => {
+        const roleLabel = formatAccountRole(u.role);
+        return !query || [u.name, roleLabel, u.email, u.phone, u.lastScenario]
+          .some(val => String(val || '').toLowerCase().includes(query));
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="p-6 rounded-2xl bg-kavana-bg/70 border border-kavana-border text-center text-xs text-slate-400">
+            ${adminLeads.length === 0 ? 'No registered users or team leaders yet. Submissions from the User Arena registration form appear here.' : 'No contacts match your filter.'}
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(u => {
+        const isLeader = u.role === 'team_leader';
+        const roleLabel = formatAccountRole(u.role);
+        const roleBadgeClass = isLeader
+          ? 'bg-purple-500/20 text-purple-300 border-purple-500/35'
+          : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+        const regStamp = u.registeredAt || u.verifiedAt;
+        const regDate = regStamp ? new Date(regStamp).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'Registered';
+        return `
+          <div class="p-3.5 rounded-2xl bg-kavana-bg/85 border border-kavana-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-bold text-white">${escapeHTML(u.name)}</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${roleBadgeClass}">${escapeHTML(roleLabel)}</span>
+                <span class="text-[10px] text-slate-400">${Number(u.sessionsCount) || 0} sessions</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-3 text-xs text-slate-300">
+                <span class="flex items-center gap-1"><i data-lucide="mail" class="w-3 h-3 text-purple-400"></i> ${escapeHTML(u.email)}</span>
+                <span class="flex items-center gap-1"><i data-lucide="phone" class="w-3 h-3 text-emerald-400"></i> ${escapeHTML(u.phone)}</span>
+              </div>
+              <div class="text-[10px] text-slate-500">
+                Registered: ${escapeHTML(regDate)}${u.lastScenario ? ` • Last Scenario: ${escapeHTML(u.lastScenario)}` : ''}
+              </div>
+            </div>
+            <button type="button" onclick="deleteAdminLead('${escapeAttr(u.id)}')" title="Remove contact" class="self-end sm:self-center p-2 rounded-xl bg-kavana-card hover:bg-rose-500/20 text-rose-400 border border-kavana-border shrink-0 transition">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    async function deleteAdminLead(id) {
+      if (!isAdminUnlocked || !adminAuthToken) return;
+      try {
+        const res = await fetch(`/api/admin/leads/${encodeURIComponent(id)}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${adminAuthToken}` }
+        });
+        if (!res.ok) {
+          showToast('Failed to remove contact.', 'error');
+          return;
+        }
+        adminLeads = adminLeads.filter(u => u.id !== id);
+        renderAdminLeads();
+        showToast('Contact removed from backend directory.', 'info');
+      } catch (err) {
+        showToast('Network error removing contact.', 'error');
+      }
+    }
+
+    function copyAdminLeadEmails() {
+      if (adminLeads.length === 0) {
+        showToast('No registered contacts to copy.', 'info');
+        return;
+      }
+      const emails = adminLeads.map(u => u.email).filter(Boolean).join(', ');
+      navigator.clipboard?.writeText(emails)
+        .then(() => showToast(`Copied ${adminLeads.length} email address(es)!`, 'success'))
+        .catch(() => showToast('Could not copy to clipboard.', 'error'));
+    }
+
+    function exportAdminLeadsCSV() {
+      if (adminLeads.length === 0) {
+        showToast('No registered contacts to export yet.', 'info');
+        return;
+      }
+      const csvSafe = (val) => {
+        const str = String(val ?? '');
+        const neutralized = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+        return `"${neutralized.replace(/"/g, '""')}"`;
+      };
+      const header = ['Name', 'Role', 'Email', 'Phone', 'Registered At', 'Last Login', 'Sessions', 'Last Scenario'];
+      const rows = adminLeads.map(u => [
+        u.name, formatAccountRole(u.role), u.email, u.phone,
+        u.registeredAt || u.verifiedAt || '', u.lastLoginAt || '', u.sessionsCount || 0, u.lastScenario || ''
+      ].map(csvSafe).join(','));
+      const csv = [header.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ai-sales-master-registered-contacts.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Exported registered contacts CSV!', 'success');
+    }
+
+    // =========================================================================
+    // CLICK-TO-SELECT SCENARIO ARCHITECT & SERVER-BACKED LIVE PUBLISHING
+    // =========================================================================
+    function initAdminStudioUI() {
+      document.getElementById('adm-industry-chips').innerHTML = (ADMIN_CATALOG.industries || []).map(ind => `
+        <button type="button" onclick="selectAdminIndustry('${escapeAttr(ind.label)}')" data-val="${escapeAttr(ind.label)}"
+          class="select-chip adm-ind-chip px-3 py-2 rounded-xl bg-kavana-bg border border-kavana-border text-xs font-medium text-slate-300 hover:border-purple-500/40 flex items-center gap-1.5">
+          <span>${ind.icon}</span>
+          <span>${escapeHTML(ind.label)}</span>
+        </button>
+      `).join('');
+
+      document.getElementById('adm-stage-chips').innerHTML = (ADMIN_CATALOG.dealStages || []).map(st => `
+        <button type="button" onclick="selectAdminStage('${escapeAttr(st.label)}')" data-val="${escapeAttr(st.label)}"
+          class="select-chip adm-stage-chip p-2.5 rounded-2xl bg-kavana-bg border border-kavana-border text-left hover:border-purple-500/40">
+          <div class="text-xs font-bold text-white flex items-center gap-1.5"><span>${st.icon}</span><span>${escapeHTML(st.label)}</span></div>
+          <div class="text-[10px] text-slate-400 mt-0.5 line-clamp-1">${escapeHTML(st.desc)}</div>
+        </button>
+      `).join('');
+
+      document.getElementById('adm-difficulty-chips').innerHTML = (ADMIN_CATALOG.difficulties || []).map(d => `
+        <button type="button" onclick="selectAdminDifficulty('${escapeAttr(d.level)}')" data-val="${escapeAttr(d.level)}"
+          class="select-chip adm-diff-chip p-3 rounded-2xl bg-kavana-bg border border-kavana-border text-left hover:border-purple-500/40">
+          <div class="text-xs font-bold text-white">${escapeHTML(d.level)}</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">${escapeHTML(d.subtitle)}</div>
+        </button>
+      `).join('');
+
+      document.getElementById('adm-buyer-cards').innerHTML = (ADMIN_CATALOG.buyerArchetypes || []).map(b => `
+        <button type="button" onclick="selectAdminBuyer('${escapeAttr(b.id)}')" data-val="${escapeAttr(b.id)}"
+          class="select-chip adm-buyer-card p-3 rounded-2xl bg-kavana-bg border border-kavana-border text-left hover:border-purple-500/40 flex items-start gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br ${b.avatarBg} flex items-center justify-center text-lg shrink-0 border border-white/15">
+            ${b.avatar}
+          </div>
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-white truncate">${escapeHTML(b.label)}</div>
+            <div class="text-[11px] text-slate-400 truncate">${escapeHTML(b.defaultName)}</div>
+          </div>
+        </button>
+      `).join('');
+
+      document.getElementById('adm-mood-chips').innerHTML = (ADMIN_CATALOG.buyerMoods || []).map(m => `
+        <button type="button" onclick="selectAdminMood('${escapeAttr(m)}')" data-val="${escapeAttr(m)}"
+          class="select-chip adm-mood-chip px-3 py-1.5 rounded-lg bg-kavana-bg border border-kavana-border text-xs text-slate-300 hover:border-purple-500/40">
+          ${escapeHTML(m)}
+        </button>
+      `).join('');
+
+      document.getElementById('adm-objection-chips').innerHTML = (ADMIN_CATALOG.objections || []).map(obj => `
+        <button type="button" onclick="toggleAdminObjection('${escapeAttr(obj)}')" data-val="${escapeAttr(obj)}"
+          class="select-chip adm-obj-chip px-3 py-2 rounded-xl bg-kavana-bg border border-kavana-border text-xs text-left text-slate-300 hover:border-amber-500/40">
+          "${escapeHTML(obj)}"
+        </button>
+      `).join('');
+
+      document.getElementById('adm-pain-chips').innerHTML = (ADMIN_CATALOG.hiddenPainPoints || []).map(pain => `
+        <button type="button" onclick="toggleAdminPain('${escapeAttr(pain)}')" data-val="${escapeAttr(pain)}"
+          class="select-chip adm-pain-chip px-3 py-2 rounded-xl bg-kavana-bg border border-kavana-border text-xs text-left text-slate-300 hover:border-purple-500/40">
+          🔑 ${escapeHTML(pain)}
+        </button>
+      `).join('');
+
+      document.getElementById('adm-seller-cards').innerHTML = (ADMIN_CATALOG.sellerPersonas || []).map(s => `
+        <button type="button" onclick="selectAdminSeller('${escapeAttr(s.id)}')" data-val="${escapeAttr(s.id)}"
+          class="select-chip adm-seller-card p-3 rounded-2xl bg-kavana-bg border border-kavana-border text-left hover:border-emerald-500/40 flex items-start gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-lg shrink-0">
+            ${s.avatar}
+          </div>
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-white truncate">${escapeHTML(s.label)}</div>
+            <div class="text-[10px] text-slate-400 line-clamp-2 mt-0.5">${escapeHTML(s.mandate)}</div>
+          </div>
+        </button>
+      `).join('');
+
+      document.getElementById('adm-requirement-chips').innerHTML = (ADMIN_CATALOG.mandatoryRequirements || []).map(req => `
+        <button type="button" onclick="toggleAdminRequirement('${escapeAttr(req)}')" data-val="${escapeAttr(req)}"
+          class="select-chip adm-req-chip px-3 py-2 rounded-xl bg-kavana-bg border border-kavana-border text-xs text-left text-slate-300 hover:border-emerald-500/40 flex items-center gap-2">
+          <span class="req-check w-4 h-4 rounded flex items-center justify-center border border-slate-600 text-[10px] shrink-0">✓</span>
+          <span>${escapeHTML(req)}</span>
+        </button>
+      `).join('');
+
+      resetAdminBuilder();
+    }
+
+    function resetAdminBuilder() {
+      editingScenarioId = null;
+      document.getElementById('admin-editing-badge').classList.add('hidden');
+      document.getElementById('save-btn-label').textContent = 'Publish Live to User Arena';
+
+      document.getElementById('adm-scenario-name').value = 'Sky Villa Executive Close';
+      document.getElementById('adm-deal-product').value = '4BHK Sky Villa (₹2.4 Cr)';
+      document.getElementById('adm-custom-objection').value = '';
+      document.getElementById('adm-custom-pain').value = '';
+
+      selectAdminIndustry('Real Estate');
+      selectAdminStage('Live Site Visit / Demo');
+      selectAdminDifficulty('Challenger');
+      selectAdminBuyer('analytical-engineer');
+      selectAdminMood('Skeptical & Guarded');
+      selectAdminSeller('consultative-closer');
+
+      adminDraft.objections = [ADMIN_CATALOG.objections?.[0]].filter(Boolean);
+      adminDraft.pains = [ADMIN_CATALOG.hiddenPainPoints?.[0]].filter(Boolean);
+      adminDraft.requirements = [
+        ADMIN_CATALOG.mandatoryRequirements?.[0],
+        ADMIN_CATALOG.mandatoryRequirements?.[1],
+        ADMIN_CATALOG.mandatoryRequirements?.[3]
+      ].filter(Boolean);
+
+      refreshMultiSelectChipsUI();
+      syncAdminPreview();
+    }
+
+    function selectAdminIndustry(val) {
+      adminDraft.industry = val;
+      document.querySelectorAll('.adm-ind-chip').forEach(el => el.classList.toggle('selected', el.dataset.val === val));
+      syncAdminPreview();
+    }
+
+    function selectAdminStage(val) {
+      adminDraft.dealStage = val;
+      document.querySelectorAll('.adm-stage-chip').forEach(el => el.classList.toggle('selected', el.dataset.val === val));
+      syncAdminPreview();
+    }
+
+    function selectAdminDifficulty(level) {
+      adminDraft.difficulty = level;
+      document.querySelectorAll('.adm-diff-chip').forEach(el => el.classList.toggle('selected', el.dataset.val === level));
+      syncAdminPreview();
+    }
+
+    function selectAdminBuyer(buyerId) {
+      adminDraft.buyerArchetypeId = buyerId;
+      const arch = (ADMIN_CATALOG.buyerArchetypes || []).find(b => b.id === buyerId);
+      document.querySelectorAll('.adm-buyer-card').forEach(el => el.classList.toggle('selected', el.dataset.val === buyerId));
+      if (arch) {
+        document.getElementById('adm-buyer-name').value = arch.defaultName;
+        document.getElementById('adm-buyer-role').value = arch.defaultRole;
+      }
+      syncAdminPreview();
+    }
+
+    function selectAdminMood(mood) {
+      adminDraft.mood = mood;
+      document.querySelectorAll('.adm-mood-chip').forEach(el => el.classList.toggle('selected', el.dataset.val === mood));
+      syncAdminPreview();
+    }
+
+    function toggleAdminObjection(obj) {
+      const idx = adminDraft.objections.indexOf(obj);
+      if (idx > -1) {
+        if (adminDraft.objections.length === 1 && !document.getElementById('adm-custom-objection').value.trim()) {
+          showToast('Keep at least 1 objection or enter a custom objection.', 'info');
+          return;
+        }
+        adminDraft.objections.splice(idx, 1);
+      } else {
+        adminDraft.objections.push(obj);
+      }
+      refreshMultiSelectChipsUI();
+      syncAdminPreview();
+    }
+
+    function toggleAdminPain(pain) {
+      const idx = adminDraft.pains.indexOf(pain);
+      if (idx > -1) {
+        if (adminDraft.pains.length === 1 && !document.getElementById('adm-custom-pain').value.trim()) {
+          showToast('Keep at least 1 hidden trigger or enter a custom one.', 'info');
+          return;
+        }
+        adminDraft.pains.splice(idx, 1);
+      } else {
+        adminDraft.pains.push(pain);
+      }
+      refreshMultiSelectChipsUI();
+      syncAdminPreview();
+    }
+
+    function selectAdminSeller(sellerId) {
+      adminDraft.sellerPersonaId = sellerId;
+      document.querySelectorAll('.adm-seller-card').forEach(el => el.classList.toggle('selected', el.dataset.val === sellerId));
+      syncAdminPreview();
+    }
+
+    function toggleAdminRequirement(req) {
+      const idx = adminDraft.requirements.indexOf(req);
+      if (idx > -1) {
+        if (adminDraft.requirements.length === 1) {
+          showToast('Keep at least 1 mandatory requirement selected.', 'info');
+          return;
+        }
+        adminDraft.requirements.splice(idx, 1);
+      } else {
+        adminDraft.requirements.push(req);
+      }
+      refreshMultiSelectChipsUI();
+      syncAdminPreview();
+    }
+
+    function refreshMultiSelectChipsUI() {
+      document.querySelectorAll('.adm-obj-chip').forEach(el => {
+        el.classList.toggle('selected', adminDraft.objections.includes(el.dataset.val));
+      });
+      document.getElementById('adm-obj-count').textContent = `${adminDraft.objections.length} Selected`;
+
+      document.querySelectorAll('.adm-pain-chip').forEach(el => {
+        el.classList.toggle('selected', adminDraft.pains.includes(el.dataset.val));
+      });
+      document.getElementById('adm-pain-count').textContent = `${adminDraft.pains.length} Selected`;
+
+      document.querySelectorAll('.adm-req-chip').forEach(el => {
+        const isSel = adminDraft.requirements.includes(el.dataset.val);
+        el.classList.toggle('selected', isSel);
+        const checkBox = el.querySelector('.req-check');
+        if (isSel) {
+          checkBox.classList.add('bg-emerald-500', 'border-emerald-400', 'text-slate-950', 'font-bold');
+          checkBox.classList.remove('border-slate-600');
+        } else {
+          checkBox.classList.remove('bg-emerald-500', 'border-emerald-400', 'text-slate-950', 'font-bold');
+          checkBox.classList.add('border-slate-600');
+        }
+      });
+      document.getElementById('adm-req-count').textContent = `${adminDraft.requirements.length} Selected`;
+    }
+
+    function getCombinedObjectionsText() {
+      const custom = document.getElementById('adm-custom-objection').value.trim();
+      const list = [...adminDraft.objections];
+      if (custom) list.push(custom);
+      return list.join(' | ') || (ADMIN_CATALOG.objections?.[0] || '');
+    }
+
+    function getCombinedPainsText() {
+      const custom = document.getElementById('adm-custom-pain').value.trim();
+      const list = [...adminDraft.pains];
+      if (custom) list.push(custom);
+      return list.join(' | ') || (ADMIN_CATALOG.hiddenPainPoints?.[0] || '');
+    }
+
+    function syncAdminPreview() {
+      const title = document.getElementById('adm-scenario-name').value.trim() || 'Untitled Sales Scenario';
+      const offer = document.getElementById('adm-deal-product').value.trim() || 'High-Ticket Offer';
+      const buyerName = document.getElementById('adm-buyer-name').value.trim() || 'Prospect';
+
+      const arch = (ADMIN_CATALOG.buyerArchetypes || []).find(b => b.id === adminDraft.buyerArchetypeId) || ADMIN_CATALOG.buyerArchetypes?.[0] || { avatar: '🧠', label: 'Buyer' };
+      const seller = (ADMIN_CATALOG.sellerPersonas || []).find(s => s.id === adminDraft.sellerPersonaId) || ADMIN_CATALOG.sellerPersonas?.[0] || { avatar: '💼', label: 'Closer' };
+      const diffObj = (ADMIN_CATALOG.difficulties || []).find(d => d.level === adminDraft.difficulty) || ADMIN_CATALOG.difficulties?.[1] || { level: 'Challenger', badge: 'bg-amber-500/20 text-amber-300 border-amber-500/40' };
+
+      document.getElementById('prev-title').textContent = title;
+      document.getElementById('prev-offer').textContent = `${adminDraft.industry} • ${offer}`;
+      document.getElementById('prev-stage-badge').textContent = adminDraft.dealStage;
+      document.getElementById('prev-diff-badge').textContent = diffObj.level;
+      document.getElementById('prev-diff-badge').className = `text-[11px] font-semibold px-2.5 py-0.5 rounded border ${diffObj.badge}`;
+
+      document.getElementById('prev-buyer-avatar').textContent = arch.avatar;
+      document.getElementById('prev-buyer-name').textContent = buyerName;
+      document.getElementById('prev-buyer-arch').textContent = arch.label;
+
+      document.getElementById('prev-seller-avatar').textContent = seller.avatar;
+      document.getElementById('prev-seller-role').textContent = seller.label;
+      document.getElementById('prev-industry').textContent = adminDraft.industry;
+
+      document.getElementById('prev-objection').textContent = getCombinedObjectionsText();
+      document.getElementById('prev-pain').textContent = getCombinedPainsText();
+
+      document.getElementById('prev-req-list').innerHTML = adminDraft.requirements.map(r => `
+        <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-[11px] text-emerald-200">
+          ✓ ${escapeHTML(r)}
+        </span>
+      `).join('');
+    }
+
+    async function saveAdminScenario() {
+      if (!isAdminUnlocked || !adminAuthToken) {
+        showToast('Admin Portal is locked!', 'error');
+        return;
+      }
+
+      const scenarioTitle = document.getElementById('adm-scenario-name').value.trim();
+      const product = document.getElementById('adm-deal-product').value.trim();
+      const buyerName = document.getElementById('adm-buyer-name').value.trim();
+      const buyerRole = document.getElementById('adm-buyer-role').value.trim();
+      const surfaceObjection = getCombinedObjectionsText();
+      const hiddenPainPoint = getCombinedPainsText();
+
+      if (!scenarioTitle || !product || !buyerName) {
+        showToast('Please enter a Scenario Name, Offer, and Buyer Name.', 'error');
+        return;
+      }
+
+      const arch = (ADMIN_CATALOG.buyerArchetypes || []).find(b => b.id === adminDraft.buyerArchetypeId) || ADMIN_CATALOG.buyerArchetypes[0];
+      const seller = (ADMIN_CATALOG.sellerPersonas || []).find(s => s.id === adminDraft.sellerPersonaId) || ADMIN_CATALOG.sellerPersonas[0];
+      const diffObj = (ADMIN_CATALOG.difficulties || []).find(d => d.level === adminDraft.difficulty) || ADMIN_CATALOG.difficulties[1];
+
+      const extractedValue = product.match(/([₹$€£][\d.,]+\s*[a-zA-Z/]*)/)?.[1] || 'High-Ticket';
+      const primaryObj = adminDraft.objections[0] || document.getElementById('adm-custom-objection').value.trim() || surfaceObjection;
+
+      const scenarioObj = {
+        scenarioTitle,
+        name: buyerName,
+        role: buyerRole || arch.defaultRole,
+        sellerRole: seller.label,
+        sellerMandate: seller.mandate,
+        industry: adminDraft.industry,
+        dealStage: adminDraft.dealStage,
+        dealValue: extractedValue,
+        difficulty: diffObj.level,
+        avatar: arch.avatar,
+        avatarBg: arch.avatarBg,
+        product,
+        sceneContext: `[${adminDraft.dealStage}] ${adminDraft.industry} session. ${buyerName} (${arch.label}) is ${adminDraft.mood.toLowerCase()}. You are staged as ${seller.label}.`,
+        surfaceObjection,
+        hiddenPainPoint,
+        personality: `${arch.personality} Current mood: ${adminDraft.mood}.`,
+        mandatoryRequirements: [...adminDraft.requirements],
+        openingLine: `Hello. Regarding ${product}—let’s get straight to the point: ${primaryObj}`,
+        initialMeters: { ...diffObj.meters },
+        tactics: [
+          `Apply ${seller.label} discovery questioning`,
+          `Address "${primaryObj.slice(0, 38)}..." calmly`,
+          `Probe for hidden family or business impact`
+        ]
+      };
+
+      const btn = document.getElementById('btn-save-scenario');
+      btn.disabled = true;
+      try {
+        const isEdit = Boolean(editingScenarioId);
+        const url = isEdit
+          ? `/api/admin/scenarios/${encodeURIComponent(editingScenarioId)}`
+          : '/api/admin/scenarios';
+        const res = await fetch(url, {
+          method: isEdit ? 'PUT' : 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${adminAuthToken}`
+          },
+          body: JSON.stringify(scenarioObj)
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(data?.error || 'Could not save scenario.', 'error');
+          return;
+        }
+        SCENARIOS = Array.isArray(data.globalScenarios) ? data.globalScenarios : SCENARIOS;
+        renderManagedScenarioList();
+        resetAdminBuilder();
+        showToast(
+          isEdit
+            ? `Updated "${scenarioTitle}" and pushed live to User Arena!`
+            : `Published "${scenarioTitle}" live to User Arena!`,
+          'success'
+        );
+      } catch (err) {
+        showToast('Network error publishing scenario.', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function renderManagedScenarioList() {
+      const container = document.getElementById('admin-managed-list');
+      const countEl = document.getElementById('admin-scenario-count');
+      if (countEl) countEl.textContent = SCENARIOS.length;
+      if (!container) return;
+
+      if (SCENARIOS.length === 0) {
+        container.innerHTML = `<div class="text-xs text-slate-400 py-4 text-center">No global scenarios yet.</div>`;
+        return;
+      }
+
+      container.innerHTML = SCENARIOS.map(s => `
+        <div class="p-3 rounded-2xl bg-kavana-bg/90 border border-kavana-border flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="text-lg shrink-0">${escapeHTML(s.avatar || '🎯')}</span>
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-white truncate">${escapeHTML(s.scenarioTitle || s.product)}</div>
+              <div class="text-[10px] text-slate-400 truncate">${escapeHTML(s.industry)} • ${escapeHTML(s.name)} • ${escapeHTML(s.difficulty)}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="editScenarioInAdmin('${escapeAttr(s.id)}')" title="Edit Scenario" class="p-1.5 rounded-lg bg-kavana-card hover:bg-purple-500/20 text-purple-300 border border-kavana-border">
+              <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+            </button>
+            <button type="button" onclick="cloneScenarioInAdmin('${escapeAttr(s.id)}')" title="Clone Scenario" class="p-1.5 rounded-lg bg-kavana-card hover:bg-emerald-500/20 text-emerald-300 border border-kavana-border">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            </button>
+            <button type="button" onclick="deleteScenarioInAdmin('${escapeAttr(s.id)}')" title="Delete Scenario" class="p-1.5 rounded-lg bg-kavana-card hover:bg-rose-500/20 text-rose-400 border border-kavana-border">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function editScenarioInAdmin(id) {
+      const found = SCENARIOS.find(s => s.id === id);
+      if (!found) return;
+
+      editingScenarioId = found.id;
+      document.getElementById('admin-editing-badge').classList.remove('hidden');
+      document.getElementById('save-btn-label').textContent = 'Update Live Scenario';
+
+      document.getElementById('adm-scenario-name').value = found.scenarioTitle || found.product;
+      document.getElementById('adm-deal-product').value = found.product;
+      document.getElementById('adm-buyer-name').value = found.name;
+      document.getElementById('adm-buyer-role').value = found.role;
+      document.getElementById('adm-custom-objection').value = found.surfaceObjection;
+      document.getElementById('adm-custom-pain').value = found.hiddenPainPoint;
+
+      selectAdminIndustry(found.industry || 'Real Estate');
+      selectAdminStage(found.dealStage || 'Live Site Visit / Demo');
+      selectAdminDifficulty(found.difficulty || 'Challenger');
+
+      const matchedSeller = (ADMIN_CATALOG.sellerPersonas || []).find(sp => sp.label === found.sellerRole);
+      if (matchedSeller) selectAdminSeller(matchedSeller.id);
+
+      if (Array.isArray(found.mandatoryRequirements) && found.mandatoryRequirements.length > 0) {
+        adminDraft.requirements = [...found.mandatoryRequirements];
+      }
+
+      refreshMultiSelectChipsUI();
+      syncAdminPreview();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast(`Loaded "${found.scenarioTitle || found.name}" for live editing.`, 'info');
+    }
+
+    async function cloneScenarioInAdmin(id) {
+      if (!isAdminUnlocked || !adminAuthToken) return;
+      try {
+        const res = await fetch(`/api/admin/scenarios/${encodeURIComponent(id)}/clone`, {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${adminAuthToken}` }
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(data?.error || 'Could not clone scenario.', 'error');
+          return;
+        }
+        SCENARIOS = Array.isArray(data.globalScenarios) ? data.globalScenarios : SCENARIOS;
+        renderManagedScenarioList();
+        showToast(`Cloned "${data.scenario?.scenarioTitle || 'Scenario'}" live to User Arena!`, 'success');
+      } catch (err) {
+        showToast('Network error cloning scenario.', 'error');
+      }
+    }
+
+    async function deleteScenarioInAdmin(id) {
+      if (!isAdminUnlocked || !adminAuthToken) return;
+      if (SCENARIOS.length <= 1) {
+        showToast('At least one active scenario must remain in the User Arena.', 'error');
+        return;
+      }
+      const found = SCENARIOS.find(s => s.id === id);
+      const ok = await openConfirmModal(
+        'Delete Global Scenario',
+        `Remove "${found?.scenarioTitle || 'this scenario'}" from the live User Arena?`
+      );
+      if (!ok) return;
+
+      try {
+        const res = await fetch(`/api/admin/scenarios/${encodeURIComponent(id)}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${adminAuthToken}` }
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(data?.error || 'Could not delete scenario.', 'error');
+          return;
+        }
+        SCENARIOS = Array.isArray(data.globalScenarios) ? data.globalScenarios : SCENARIOS;
+        renderManagedScenarioList();
+        if (editingScenarioId === id) resetAdminBuilder();
+        showToast('Scenario removed live from User Arena.', 'info');
+      } catch (err) {
+        showToast('Network error deleting scenario.', 'error');
+      }
+    }
+
+    async function confirmRestoreDefaultScenarios() {
+      if (!isAdminUnlocked || !adminAuthToken) return;
+      const ok = await openConfirmModal(
+        'Restore 20 Default Presets',
+        'Replace the global Admin scenario list with the 20 default presets and broadcast live to all User Arena clients?'
+      );
+      if (!ok) return;
+
+      try {
+        const res = await fetch('/api/admin/scenarios/restore', {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${adminAuthToken}` }
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(data?.error || 'Failed to restore presets.', 'error');
+          return;
+        }
+        SCENARIOS = Array.isArray(data.globalScenarios) ? data.globalScenarios : SCENARIOS;
+        renderManagedScenarioList();
+        resetAdminBuilder();
+        showToast('20 default scenarios restored and pushed live!', 'success');
+      } catch (err) {
+        showToast('Network error restoring presets.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // MODAL & UI UTILITIES
+    // =========================================================================
+    function openConfirmModal(title, message) {
+      return new Promise((resolve) => {
+        confirmCallback = resolve;
+        document.getElementById('confirm-modal-title').textContent = title;
+        document.getElementById('confirm-modal-message').textContent = message;
+        document.getElementById('confirm-modal').classList.remove('hidden');
+        lucide.createIcons();
+      });
+    }
+
+    function closeConfirmModal(accepted) {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      if (confirmCallback) {
+        const fn = confirmCallback;
+        confirmCallback = null;
+        fn(Boolean(accepted));
+      }
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const styles = {
+        success: 'bg-emerald-950/90 border-emerald-500/50 text-emerald-200',
+        error: 'bg-rose-950/90 border-rose-500/50 text-rose-200',
+        info: 'bg-kavana-card/95 border-purple-500/50 text-purple-100'
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs font-medium backdrop-blur-md transition-all duration-300 ${styles[type] || styles.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    function escapeHTML(str) {
+      const div = document.createElement('div');
+      div.textContent = str ?? '';
+      return div.innerHTML;
+    }
+
+    function escapeAttr(str) {
+      return String(str ?? '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>

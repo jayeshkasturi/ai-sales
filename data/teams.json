@@ -1,0 +1,56 @@
+[
+  {
+    "id": "team_e7230bb9-a",
+    "name": "Digital marketing Sales",
+    "code": "2C6YHB",
+    "leaderId": "usr_faf89b2a-161",
+    "leaderName": "TEST",
+    "leaderEmail": "test@gmail.com",
+    "memberIds": [],
+    "members": [],
+    "scenarios": [
+      {
+        "id": "tm-1796734022587",
+        "scenarioTitle": "Digital marketing lead generation sale",
+        "name": "Abhay Madankar",
+        "role": "Creative Director • real estate developer",
+        "sellerRole": "Consultative Closer",
+        "sellerMandate": "Diagnose hidden family/business pain via open questions before quoting value.",
+        "industry": "B2B SaaS & Enterprise Tech",
+        "dealStage": "Discovery Call",
+        "dealValue": "High-Ticket",
+        "difficulty": "Challenger",
+        "avatar": "🏍️",
+        "avatarBg": "from-amber-500 to-orange-700",
+        "product": "Monthly Enterprise Plan (INR 40,000)",
+        "sceneContext": "[Discovery Call] B2B SaaS & Enterprise Tech team drill. Abhay Madankar (Experiential Enthusiast) is aggressive price-squeezer. You are staged as Consultative Closer.",
+        "surfaceObjection": "We already have an existing vendor and switching feels risky.",
+        "hiddenPainPoint": "urgent lead generation Required to meet quarterly targets",
+        "personality": "Enthusiastic, visual, responds to storytelling, comfort upgrades, and hands-on test experiences. Current mood: Aggressive Price-Squeezer.",
+        "mandatoryRequirements": [
+          "Uncover the buyer's hidden personal/business trigger via discovery",
+          "Reframe price premium into long-term ROI or safety value without premature discounting",
+          "Propose a specific, low-friction closing next step (site visit / booking / pilot)"
+        ],
+        "openingLine": "Hello. Regarding Monthly Enterprise Plan (INR 40,000)—let’s get straight to the point: We already have an existing vendor and switching feels risky.",
+        "initialMeters": {
+          "trust": 45,
+          "intent": 35,
+          "guard": 70
+        },
+        "tactics": [
+          "Apply Consultative Closer discovery questioning",
+          "Address \"We already have an existing vendor and...\" calmly",
+          "Probe for hidden family or business impact"
+        ],
+        "updatedAt": "2026-12-08T12:47:02.588Z",
+        "teamId": "team_e7230bb9-a",
+        "teamName": "Digital marketing Sales",
+        "teamCode": "2C6YHB",
+        "leaderName": "TEST",
+        "isTeamScenario": true
+      }
+    ],
+    "createdAt": "2026-12-08T12:45:00.612Z"
+  }
+]

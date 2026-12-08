@@ -1,0 +1,14 @@
+[
+  {
+    "id": "usr_faf89b2a-161",
+    "name": "TEST",
+    "email": "test@gmail.com",
+    "phone": "9730168906",
+    "verified": true,
+    "verifiedAt": "2026-12-07T11:36:19.032Z",
+    "lastLoginAt": "2026-12-07T11:36:19.032Z",
+    "sessionsCount": 1,
+    "lastScenario": "Sky Villa Price vs. Value Showdown",
+    "lastActiveAt": "2026-12-07T11:36:23.794Z"
+  }
+]
